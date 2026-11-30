@@ -1,0 +1,25 @@
+# Main environment of EgoSPARK: SPARK-G training and inference, baseline inference and the vLLM servers
+# (baselines, answer judge, pipeline stages 2-5), the scorers and the release files.
+# Tested with Python 3.12 and CUDA 12.8 / 12.9.
+# HOI-DETR, SAM 2.1 and EfficientGEBD (pipeline stages 1-2) run in their own environments, see README.md.
+
+torch==2.11.0
+torchvision==0.26.0
+transformers==5.14.1
+vllm==0.25.1
+flash-linear-attention==0.5.2   # kernels of the Qwen3.5 linear-attention layers
+
+numpy
+scipy
+opencv-python-headless
+Pillow
+PyYAML
+requests
+tqdm
+pycocotools
+datasets                        # schema of the release files (data_pipeline/release/hf_features.py)
+
+# Optional
+# decord                        # alternative video reader of the pipeline
+# flash-attn==2.8.3.post2       # faster attention in SPARK-G training
+# causal-conv1d==1.7.0          # faster convolutions of the Qwen3.5 linear-attention layers

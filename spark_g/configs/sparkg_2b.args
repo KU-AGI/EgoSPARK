@@ -1,0 +1,1 @@
+--prior none --bal bnd,ptr,R,S --rel_cw freq --ptr_target set --resume_every 400 --mon_every 0 --bnd_arch tf --resume_epoch_end 1

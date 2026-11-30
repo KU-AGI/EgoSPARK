@@ -1,0 +1,140 @@
+{
+ "type": "object",
+ "properties": {
+  "evidence": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "start": {
+      "type": "number"
+     },
+     "end": {
+      "type": "number"
+     },
+     "description": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "start",
+     "end",
+     "description"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "grounding": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "event_id": {
+      "type": "string"
+     },
+     "interactions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "t": {
+         "type": "number"
+        },
+        "boxes": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "role": {
+            "type": "string",
+            "enum": [
+             "hand",
+             "tool",
+             "target"
+            ]
+           },
+           "track": {
+            "type": "string"
+           },
+           "box": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 1000
+            },
+            "minItems": 4,
+            "maxItems": 4
+           }
+          },
+          "required": [
+           "role",
+           "track",
+           "box"
+          ],
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "id",
+        "t",
+        "boxes"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "event_id",
+     "interactions"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "relations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "target": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "causes",
+       "enables"
+      ]
+     }
+    },
+    "required": [
+     "source",
+     "target",
+     "type"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "answer": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "evidence",
+  "grounding",
+  "relations",
+  "answer"
+ ],
+ "additionalProperties": false
+}

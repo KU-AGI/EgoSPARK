@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.env
+# local path files (copies of configs/paths.yaml) and run outputs
+my_paths.yaml
+configs/paths.local.yaml
+runs/
+outputs/

@@ -1,0 +1,16 @@
+EgoSPARK
+Copyright 2026 the EgoSPARK authors
+
+This product includes or builds on third-party software:
+
+- HOI-DETR (MIT License). data_pipeline/stage1_entities/demo_video_eocbench.py and demo_video_keyframes.py are run inside the
+  HOI-DETR repository and follow the per-frame loop of its demo code. https://github.com/AhmadDarKhalil/HOI-DETR
+- SAM 2 / SAM 2.1 (Apache License 2.0), used as a library for object tracking. https://github.com/facebookresearch/sam2
+- DINOv2 (Apache License 2.0), loaded through torch.hub for track deduplication and identity fixes.
+  https://github.com/facebookresearch/dinov2
+- EfficientGEBD, used for event boundaries; data_pipeline/stage2_event_units/inference_single_video.py is run inside its
+  repository. See that repository for its license. https://github.com/Ziwei-Zheng/EfficientGEBD
+- vLLM, Hugging Face transformers and peft (Apache License 2.0).
+
+Model weights (Qwen3.5, Qwen3.6, InternVL3.5, GPT-OSS and the other evaluated models) are not part of this repository and are
+subject to their own licenses and terms of use.

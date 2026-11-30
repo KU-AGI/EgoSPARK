@@ -1,0 +1,77 @@
+# Local paths of datasets, models and outputs (read by egospark_paths.py).
+# Copy this file, fill in the entries you need and set EGOSPARK_PATHS=<your copy>. A command-line argument of a script,
+# where it has one, overrides the value here. Entries a step does not use can stay as placeholders.
+
+# ---- pipeline_a: questions, stage 1 (entities), GEBD, run_train_gt.py ----
+
+# pipeline outputs
+train_gt_root: /path/to/grounding_gt/train          # pipeline output root of the training split (run_train_gt.py --root)
+train_annotations: /path/to/annotations/train/train_annotations.json   # unified training annotation json (build_train_annotations.py; its folder is the default --out_dir)
+test_annotations_raw: /path/to/annotations/test/test_annotations.json  # evaluation annotation json of build_test_annotations.py, before the C1 filter (prepare_test_videos.py input)
+
+# source datasets
+egotaskqa_root: /path/to/EgoTaskQA                  # EgoTaskQA: qa/{direct,indirect}/{train,val,test}_qas.json, qa_videos_h264/<interval>.mp4
+procobject_root: /path/to/ProcObject-10K            # ProcObject-10K: training.json, testing.json, videos/{captain_cook_4d,holoassist,coin,EgoPER}/
+egoplan_root: /path/to/EgoPlan-Bench                # EgoPlan-Bench annotations: EgoPlan_IT.json, EgoPlan_validation.json, EgoPlan_test.json
+ego4d_root: /path/to/Ego4D                          # Ego4D download folder with v2/full_scale/<video_uid>.mp4 (keep 'Ego4D' in the path: build_test_annotations.py recognises Ego4D videos by it)
+epic_kitchens_root: /path/to/EPIC-KITCHENS-100/EPIC-KITCHENS   # EPIC-KITCHENS frames: <Pxx>/rgb_frames/<video_id>/frame_%010d.jpg
+hourvideo_root: /path/to/HourVideo                  # HourVideo: v1.0_release/json/{dev_v1.0_annotations,samples_v1.0}.json (optional test source)
+egotempo_root: /path/to/EgoTempo                    # EgoTempo: egotempo_openQA.json
+videgothink_root: /path/to/VidEgoThink              # VidEgoThink: data/final_hp_{h2m,m2l}.json (optional test source)
+egoplan2_root: /path/to/EgoPlan-Bench2              # EgoPlan-Bench2 (Hugging Face dataset folder): EgoPlan-Bench2.json
+
+# external code and weights
+hoidetr_repo: /path/to/HOI-DETR                     # HOI-DETR repository; copy stage1_entities/demo_video_keyframes.py and demo_video_eocbench.py into its demo/
+hoidetr_checkpoint: /path/to/HOI-DETR/checkpoints/epoch_5.pth   # HOI-DETR weights (epoch_5.pth)
+sam2_repo: /path/to/sam2                            # SAM 2 repository (put on sys.path); '' when the sam2 package is installed
+sam2_checkpoint: /path/to/checkpoints/sam2.1_hiera_large.pt     # SAM 2.1 Hiera-L weights
+efficientgebd_repo: /path/to/EfficientGEBD          # EfficientGEBD repository; copy stage2_event_units/inference_single_video.py into its root
+gebd_checkpoint: /path/to/EfficientGEBD/output/x2x3x4_csn_eff/model_best.pth   # EfficientGEBD weights (CSN backbone, x2x3x4)
+ffmpeg_bin: ffmpeg                                  # ffmpeg executable with libx264 (a name on PATH or a full path)
+
+# Python interpreters of the separate environments run_train_gt.py calls ('' = the interpreter running run_train_gt.py)
+python_hoi_detr: ''                                 # env with mmdet / HOI-DETR (demo_video_keyframes.py)
+python_sam2: ''                                     # env with SAM 2.1 (track_hoi_sam2_v1.py)
+python_efficientgebd: ''                            # env with EfficientGEBD (inference_single_video.py)
+python_pipeline: ''                                 # main env: torch, DINOv2 via torch.hub, pycocotools, opencv (dedup, identity fix, caption, merge, key units)
+
+test_gt_root: /path/to/grounding_gt/test            # pipeline output root of the evaluation split: videos.json, test_questions.json, segment_captions/final/, caption_merge/, key_units/
+work_dir: /path/to/work                             # root for experiment outputs (default output of caption_merge_judge.py --source causal)
+test_annotations: /path/to/annotations/test/test_annotations_c1.json     # evaluation annotation json after the C1 filter, with a capability code per question (build_hf_jsonl.py)
+
+# stage 2-4 inputs of the training split
+train_tracks_dir: /path/to/grounding_gt/train/sam2_v1_hungarian_iou_mnon_qr_iou0p75_dedup_v2_idfix   # SAM 2.1 tracks after dedup + identity fix, <video>_sam2_tracks.json (caption_segments_with_tracks.py, g1_gt.py)
+train_key_units_dir: /path/to/grounding_gt/train/key_units/auto   # stage-3 key units of the training split, <qid>_key_units.json (g1_parse.py, build_relations.py, build_stage4_inputs.py)
+train_relations_dir: /path/to/grounding_gt/train/relations/qwen3.6-27b/auto   # stage-5 relation files, <qid>_relations.json (build_stage4_inputs.py; several dirs separated by ':' are searched in order)
+qa_causal_graph_dir: /path/to/qa_causal_graphs      # <video>_qa_causal_graph.json question files; only for select_key_units.py without --questions_file and caption_merge_judge.py --source causal
+aux_labels_dir: /path/to/stage4_inputs/labels      # per-question aux labels <qid>.json (events with key_unit, tokens / input frames, track boxes 0-1000, fps, video) read by g1_gt.py; <out_dir>/labels of build_stage4_inputs.py
+fulltrace_rows: /path/to/stage4_inputs/fulltrace.jsonl   # full-trace rows (question_id, gt_evidence with <event> tags, video) read by g1_gt.py; <out_dir>/fulltrace.jsonl of build_stage4_inputs.py
+
+# Hugging Face release files (build_hf_jsonl.py)
+train_rows: /path/to/train_rows.jsonl               # training rows that define train.jsonl (question_id, question, gt_answer, dataset, video, num_frames)
+train_token_gt_dir: /path/to/train_interaction_gt   # g1_gt.py labels of the training split, <qid>.json
+train_relation_rows: /path/to/train_relation_rows.jsonl   # training rows with the dependency text (question_id, target with <relation>Ei causes|enables Ej</relation>)
+eval_split_file: /path/to/eval_split.json           # json with 'kept': the question ids of eval.jsonl
+eval_verified_ids: /path/to/eval_verified_ids.json  # list of the human-verified (gold) question ids of the evaluation split
+eval_token_gt_dir: /path/to/eval_interaction_gt           # g1_gt.py labels of the evaluation split, <qid>.json
+eval_labels_dir: /path/to/eval_labels_final         # final evaluation labels with 'relations' [[src, type, tgt]] (pre-renumbering event ids), <qid>.json
+eval_repaired_gt_dir: /path/to/eval_interaction_gt_repaired       # labels rebuilt after the C2/C4 repair of non-verified questions, <qid>.json (used when present)
+eval_repaired_labels_dir: /path/to/eval_labels_final_repaired     # relations of those rebuilt labels, <qid>.json
+video_roots: /path/to/video_dataset/train_candidates:/path/to/video_dataset:/path/to/data   # absolute roots of the source videos, os.pathsep-separated, most specific first; source_path = path below its root
+
+# ---- SPARK-G (spark_g/, src/) ----
+# folder with model checkpoints under their HF names; SPARK-G loads <models_dir>/Qwen3.5-2B (env C2_BASE overrides, e.g. <models_dir>/Qwen3.5-9B)
+models_dir: /path/to/models
+# SPARK-G training data folder = output of spark_g/data/bundle.py (rows/fulltrace.jsonl, rows/stage2.jsonl, ftaux/, gt/, lists/, cand_units_full.json)
+sparkg_data_dir: /path/to/sparkg_data
+# dependency rows (jsonl; target with <relation> tags) of the training questions = <out_dir>/stage2.jsonl of build_stage4_inputs.py; spark_g/data/freeze.py
+stage2_rows: /path/to/stage4_inputs/stage2.jsonl
+# per-question token grid (<qid>.json: tokens, patch_ts) = <out_dir>/ftaux of build_stage4_inputs.py; spark_g/data/freeze.py
+ftaux_dir: /path/to/stage4_inputs/ftaux
+# question list of the evaluation split's pipeline (json list with video, dataset, video_path); its recordings are excluded from training too
+test_pipeline_questions: /path/to/test_pipeline_questions.json
+
+# JSON list of the question ids to score (scorers: --questions / $G1_VAL); Table 3 = the 1,639 gold-labeled questions
+eval_question_ids: /path/to/eval/question_ids.json
+# jsonl rows {question_id, target} whose target holds <relation> tags; read by the scorers only when G1_RELSRC is not 'label'
+eval_relation_rows: /path/to/eval/relation_rows.jsonl

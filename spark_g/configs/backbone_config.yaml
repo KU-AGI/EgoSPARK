@@ -1,0 +1,21 @@
+# Head configuration of the SPARK-G grounder. Only the section 'aux' is read (spark_g/stage_g.py, b3_train.py):
+# FullTraceAux(cfg['aux'], hidden size), the role-conditioned spatial patch head and the temporal relevance head of
+# src/models/fulltrace_aux.py, whose spatial head is shared by the interaction heads. The LoRA (r 16, alpha 32) is set in stage_g.py.
+aux:
+  enabled: true
+  mode: fulltrace
+  lm_loss: true
+  lr: 0.0001
+  d: 256
+  feature_layer: -1
+  constant_weights: true
+  pos_weight_cap: 10.0
+  spatial_query_type: role_specific
+  patch_frames: valid
+  patch_interaction_norm: true
+  grad_probe_every: 50
+  heads:
+    patch:
+      weight: 0.1
+    temporal:
+      weight: 0.05
