@@ -1,7 +1,7 @@
-"""Stage 4, step 2: the per-question interaction label (version action_set_v3j_token). Inputs: the g1_parse.py output
-(<parse dir>/<qid>.json), the per-question aux label (events with their key unit, the input frames / tokens, track boxes
-normalized to 0-1000), the full-trace rows (the event text: <event id><start><end><description>) and the SAM 2.1 tracks
-for action members that have no box in the aux label.
+"""Labels, step 2: the per-question interaction label (version action_set_v3j_token), by the stage-4 rules.
+Inputs: the g1_parse.py output (<parse dir>/<qid>.json), the per-question aux label (events with their key unit, the
+input frames / tokens, track boxes normalized to 0-1000), the full-trace rows (the event text:
+<event id><start><end><description>) and the SAM 2.1 tracks for action members that have no box in the aux label.
 Rules: a key unit with no complete action (a hand and a target, valid ids) -> event removed; a question with no event ->
 sample removed (<qid>.removed.json); event ids renumbered in order (old_id kept); relations are kept between the
 remaining events (by the consumers of the label, through old_id).

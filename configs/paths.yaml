@@ -44,12 +44,12 @@ train_tracks_dir: /path/to/grounding_gt/train/sam2_v1_hungarian_iou_mnon_qr_iou0
 train_key_units_dir: /path/to/grounding_gt/train/key_units/auto   # stage-3 key units of the training split, <qid>_key_units.json (g1_parse.py, build_relations.py, build_stage4_inputs.py)
 train_relations_dir: /path/to/grounding_gt/train/relations/qwen3.6-27b/auto   # stage-5 relation files, <qid>_relations.json (build_stage4_inputs.py; several dirs separated by ':' are searched in order)
 qa_causal_graph_dir: /path/to/qa_causal_graphs      # <video>_qa_causal_graph.json question files; only for select_key_units.py without --questions_file and caption_merge_judge.py --source causal
-aux_labels_dir: /path/to/stage4_inputs/labels      # per-question aux labels <qid>.json (events with key_unit, tokens / input frames, track boxes 0-1000, fps, video) read by g1_gt.py; <out_dir>/labels of build_stage4_inputs.py
-fulltrace_rows: /path/to/stage4_inputs/fulltrace.jsonl   # full-trace rows (question_id, gt_evidence with <event> tags, video) read by g1_gt.py; <out_dir>/fulltrace.jsonl of build_stage4_inputs.py
+aux_labels_dir: /path/to/grounding_gt/train/stage4_inputs/labels      # per-question aux labels <qid>.json (events with key_unit, tokens / input frames, track boxes 0-1000, fps, video) read by g1_gt.py; <out_dir>/labels of build_stage4_inputs.py
+fulltrace_rows: /path/to/grounding_gt/train/stage4_inputs/fulltrace.jsonl   # full-trace rows (question_id, gt_evidence with <event> tags, video) read by g1_gt.py; <out_dir>/fulltrace.jsonl of build_stage4_inputs.py
 
 # Hugging Face release files (build_hf_jsonl.py)
 train_rows: /path/to/train_rows.jsonl               # training rows that define train.jsonl (question_id, question, gt_answer, dataset, video, num_frames)
-train_token_gt_dir: /path/to/train_interaction_gt   # g1_gt.py labels of the training split, <qid>.json
+train_token_gt_dir: /path/to/grounding_gt/train/interaction_gt   # g1_gt.py labels of the training split, <qid>.json
 train_relation_rows: /path/to/train_relation_rows.jsonl   # training rows with the dependency text (question_id, target with <relation>Ei causes|enables Ej</relation>)
 eval_split_file: /path/to/eval_split.json           # json with 'kept': the question ids of eval.jsonl
 eval_verified_ids: /path/to/eval_verified_ids.json  # list of the human-verified (gold) question ids of the evaluation split
@@ -65,9 +65,9 @@ models_dir: /path/to/models
 # SPARK-G training data folder = output of spark_g/data/bundle.py (rows/fulltrace.jsonl, rows/stage2.jsonl, ftaux/, gt/, lists/, cand_units_full.json)
 sparkg_data_dir: /path/to/sparkg_data
 # dependency rows (jsonl; target with <relation> tags) of the training questions = <out_dir>/stage2.jsonl of build_stage4_inputs.py; spark_g/data/freeze.py
-stage2_rows: /path/to/stage4_inputs/stage2.jsonl
+stage2_rows: /path/to/grounding_gt/train/stage4_inputs/stage2.jsonl
 # per-question token grid (<qid>.json: tokens, patch_ts) = <out_dir>/ftaux of build_stage4_inputs.py; spark_g/data/freeze.py
-ftaux_dir: /path/to/stage4_inputs/ftaux
+ftaux_dir: /path/to/grounding_gt/train/stage4_inputs/ftaux
 # question list of the evaluation split's pipeline (json list with video, dataset, video_path); its recordings are excluded from training too
 test_pipeline_questions: /path/to/test_pipeline_questions.json
 

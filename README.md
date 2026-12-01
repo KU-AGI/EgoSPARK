@@ -24,8 +24,8 @@ pip install -r requirements.txt
 
 `requirements.txt` covers SPARK-G, baseline inference and the vLLM servers (baselines, answer judge, pipeline stages 2-5),
 the scorers and the release files. It was tested with Python 3.12 and CUDA 12.8 / 12.9.
-The external tools of pipeline stages 1-2 (HOI-DETR, SAM 2.1, EfficientGEBD, DINOv2) are installed from their own repositories,
-in their own environments, see the pipeline section below.
+The external tools of the benchmark construction (HOI-DETR, SAM 2, EfficientGEBD) are installed from their own
+repositories, in their own environments (see [External tools and data](#external-tools-and-data)).
 
 ### Paths and API keys
 
@@ -42,164 +42,87 @@ environment only (`OPENAI_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`).
 
 ## Benchmark construction (`data_pipeline/`)
 
-### Questions, entity tracks and event boundaries (`data_pipeline/questions`, `stage1_entities`, `run_train_gt.py`)
+`data_pipeline/run_pipeline.sh` builds the evidence labels of one split by running the stage scripts in order.
+The comments at the top of the script say what each script does.
 
-Stage 0 gathers the questions of the source benchmarks into one annotation file per split and cuts one
-15 fps clip per question. Stage 1 detects hands and objects with HOI-DETR on keyframes, tracks them with
-SAM 2.1, removes duplicate tracks and fixes track identities. The GEBD step finds event boundaries for
-stage 2. `run_train_gt.py` runs all of this, plus captioning, merging and key-unit selection, by calling
-the stage scripts as subprocesses.
-
-**Scripts**
-
-| Script | What it does |
+| Stage | What it produces |
 |---|---|
-| `questions/build_train_annotations.py` | Training questions from EgoTaskQA and ProcObject-10K (`--extended`: also EgoTaskQA indirect and EgoPlan-IT) in one record format, with a video availability check |
-| `questions/build_test_annotations.py` | Evaluation questions (EgoTaskQA, ProcObject-10K, EgoTempo, EgoPlan-Bench2; HourVideo and VidEgoThink optional) in the same format, plus an overlap check against the training file |
-| `questions/prepare_train_videos.py` | One 15 fps clip (at most 480 px high) per distinct question clip, plus `videos.json` and `train_questions.json` under the split root |
-| `questions/prepare_test_videos.py` | The same for the evaluation split (`test_questions.json`). Hour-long sources are skipped |
-| `questions/egoplan_question_clips.py` | Cuts EgoPlan per-question windows (video, keyframes, tracks) out of the grouped clips after tracking |
-| `stage1_entities/demo_video_keyframes.py` | HOI-DETR detections (hands, first and second objects, interactions) on keyframes sampled at 3 fps. Runs inside the HOI-DETR repository |
-| `stage1_entities/demo_video_eocbench.py` | Per-frame HOI-DETR inference (`process_frame`) and the H.264 writer that `demo_video_keyframes.py` imports. It is also a standalone batch demo over a folder of videos. Runs inside the HOI-DETR repository |
-| `stage1_entities/track_hoi_sam2_v1.py` | SAM 2.1 tracking seeded by the HOI-DETR boxes (Hungarian matching, m_non new-object gate, quality reconstruction) |
-| `stage1_entities/dedup_sam2_tracks_v2.py` | Removes duplicate track records frame by frame (mask IoU >= 0.7 on >= 5 frames) |
-| `stage1_entities/dedup_sam2_tracks.py` | The earlier whole-video dedup (trajectory IoU + DINOv2). The pipeline uses v2, which imports its helpers from this file |
-| `stage1_entities/identity_fix_sam2_tracks.py` | Splits tracks that drift onto another object (A-1) and links tracks of one object instance (A-2), using DINOv2 features and homography |
-| `stage2_event_units/inference_single_video.py` | EfficientGEBD boundaries for one video (`--mode long`: sliding windows). Runs inside the EfficientGEBD repository |
-| `stage2_event_units/vllm_server.sh` | Starts the Qwen3.6-27B vLLM servers used by the caption, merge and key-unit steps |
-| `run_train_gt.py` | Runs the stages `track` (HOI-DETR -> SAM 2.1 -> dedup -> identity fix, with GEBD in parallel), `gebd`, `caption`, `final`, `merge` and `key` on one split root, resuming from existing outputs |
-| `config.sh` | The stage settings (thresholds, frame rates) as shell variables, for running a stage by hand |
+| 0. Questions and clips | the questions of the source datasets in one format, and one 15 fps clip per question |
+| 1. Entities | hand and object tracks (HOI-DETR, SAM 2.1, duplicate removal, identity fix) and event boundaries (EfficientGEBD) |
+| 2. Event units | a caption with hand / tool / target roles for each segment, merged into event units (MLLM) |
+| 3. Key events | the event units the answer rests on (MLLM) |
+| 4. Interactions | the caption of each key event parsed into hand / tool / target interactions (Qwen3.6-27B) |
+| 5. Dependencies | causes / enables relations between the key events (MLLM) |
+| labels | the label files: the interactions with their boxes and interaction tokens, and the dependencies (no model) |
 
-**External code, models and environments** (set the keys in `configs/paths.yaml`)
+The MLLM of stages 2, 3 and 5 is GPT-5.4-mini for the evaluation split and Qwen3.6-27B for the training split, as in
+the paper. Stages 4 and 5 both read the key events of stage 3.
 
-- [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) with its `epoch_5.pth` checkpoint (`hoidetr_repo`, `hoidetr_checkpoint`).
-  Copy both `stage1_entities/demo_video_keyframes.py` and `stage1_entities/demo_video_eocbench.py` into
-  `<hoidetr_repo>/demo/`. They import `configs`, `helpers` and `predictions_io` from that folder.
-- SAM 2 with `sam2.1_hiera_large.pt` (`sam2_repo`, `sam2_checkpoint`).
-- EfficientGEBD with the `x2x3x4_csn_eff` checkpoint (`efficientgebd_repo`, `gebd_checkpoint`).
-  Copy `stage2_event_units/inference_single_video.py` into `<efficientgebd_repo>/`.
-- DINOv2 ViT-L/14 (reg), which dedup and identity fix load through `torch.hub` (`facebookresearch/dinov2`).
-- Qwen3.6-27B served by vLLM (see the comments in `vllm_server.sh` for the video pixel budget change).
-- ffmpeg with libx264 (`ffmpeg_bin`).
-- Four Python environments: HOI-DETR (mmdet), SAM 2, EfficientGEBD, and a main one (torch, opencv,
-  pycocotools, requests; `requirements.txt` covers it). Set `python_hoi_detr`, `python_sam2`, `python_efficientgebd` and `python_pipeline`.
-  Tested versions: HOI-DETR with torch 2.4.1 and mmdet 2.25.3, SAM 2 with torch 2.7.1, EfficientGEBD with torch 2.1.2 (Python 3.10-3.11).
-  An empty value means the interpreter that runs `run_train_gt.py`.
-- Source datasets: `egotaskqa_root`, `procobject_root`, `egoplan_root`, `ego4d_root`, `epic_kitchens_root`,
-  `egotempo_root`, `egoplan2_root` (and `hourvideo_root`, `videgothink_root` if you enable those sources).
+### External tools and data
 
-**Order of runs** (`TRAIN_GT_ROOT` / `TEST_GT_ROOT` = `train_gt_root` / `test_gt_root`)
+1. **Main environment**: `requirements.txt` (see [Installation](#installation)).
+2. **External tools.** Install each in its own environment, as its repository describes:
+   - [HOI-DETR](https://github.com/AhmadDarKhalil/HOI-DETR) with its `epoch_5.pth` checkpoint.
+     Copy `data_pipeline/stage1_entities/demo_video_keyframes.py` and `demo_video_eocbench.py` into `<HOI-DETR>/demo/`.
+   - [SAM 2](https://github.com/facebookresearch/sam2) with the `sam2.1_hiera_large.pt` checkpoint.
+   - [EfficientGEBD](https://github.com/Ziwei-Zheng/EfficientGEBD) with its released checkpoint (CSN backbone).
+     Copy `data_pipeline/stage2_event_units/inference_single_video.py` into `<EfficientGEBD>/`.
+   - [DINOv2](https://github.com/facebookresearch/dinov2) needs no setup: the main environment loads it through `torch.hub`.
+
+   In the paths file, set the repositories and checkpoints (`hoidetr_repo`, `hoidetr_checkpoint`, `sam2_repo`,
+   `sam2_checkpoint`, `efficientgebd_repo`, `gebd_checkpoint`). Also set the Python interpreter of each environment
+   (`python_hoi_detr`, `python_sam2`, `python_efficientgebd`).
+3. **Qwen3.6-27B** for stage 4, and for stages 2, 3 and 5 of the training split. The script starts the vLLM servers with
+   `data_pipeline/stage2_event_units/vllm_server.sh`.
+   - Prepare the checkpoint folder with the larger video pixel budget, as the comments of that file describe.
+   - Set `VLLM_MODEL` (that folder) and `VLLM_MEDIA_ROOT` (a folder that contains every video).
+4. **Data and outputs.** In the paths file, set:
+   - the source datasets (`egotaskqa_root`, `procobject_root`, `egoplan_root`, `ego4d_root`, `epic_kitchens_root`,
+     `egotempo_root`, `egoplan2_root`);
+   - `ffmpeg_bin`;
+   - the annotation files (`train_annotations`, `test_annotations_raw`);
+   - the output roots (`train_gt_root`, `test_gt_root`).
+
+### Run
 
 ```bash
-# 0. questions and clips
-python data_pipeline/questions/build_train_annotations.py --extended           # -> <dir of train_annotations>/train_annotations.json
-python data_pipeline/questions/build_test_annotations.py --out_dir /path/to/annotations/test
-python data_pipeline/questions/prepare_train_videos.py --root $TRAIN_GT_ROOT
-python data_pipeline/questions/prepare_test_videos.py --root $TEST_GT_ROOT
-
-# 1. entity tracks + GEBD boundaries (GPU lanes: one entry per lane)
-python data_pipeline/run_train_gt.py --root $TRAIN_GT_ROOT --stages track --track_lanes 0 0 1 1 --gebd_lanes 2
-
-# (training split with EgoPlan) per-question EgoPlan windows, then GEBD on them
-python data_pipeline/questions/egoplan_question_clips.py --root $TRAIN_GT_ROOT \
-    --videos_json $TRAIN_GT_ROOT/videos.json --questions_json $TRAIN_GT_ROOT/train_questions.json \
-    --out_videos_json $TRAIN_GT_ROOT/videos_stage2.json --out_questions_json $TRAIN_GT_ROOT/train_questions_stage2.json
-python data_pipeline/run_train_gt.py --root $TRAIN_GT_ROOT --stages gebd \
-    --videos_json $TRAIN_GT_ROOT/videos_stage2.json --questions_json $TRAIN_GT_ROOT/train_questions_stage2.json
-
-# 2-3. captions, merged event units, key units (needs the vLLM servers)
-VLLM_MODEL=/path/to/models/Qwen3.6-27B-video192k VLLM_MEDIA_ROOT=/path/to/data \
-    bash data_pipeline/stage2_event_units/vllm_server.sh 8004 8005 8006 8007
-python data_pipeline/run_train_gt.py --root $TRAIN_GT_ROOT --stages caption final merge key --ports 8004 8005 8006 8007
-# (add --videos_json / --questions_json as above for the EgoPlan windows; on the evaluation split
-#  pass --questions_json $TEST_GT_ROOT/test_questions.json)
+export EGOSPARK_PATHS=$PWD/my_paths.yaml
+export VLLM_MODEL=/path/to/models/Qwen3.6-27B-video192k VLLM_MEDIA_ROOT=/path/to/data
+bash data_pipeline/run_pipeline.sh train      # training split, under train_gt_root
+bash data_pipeline/run_pipeline.sh eval       # evaluation split, under test_gt_root
 ```
 
-Each stage skips outputs that already exist, so an interrupted run can be restarted with the same command.
-Several `run_train_gt.py` processes can share one root. Each claims a video while it works on it.
+The settings are environment variables. Their defaults are at the top of the script:
+- `TRACK_LANES`, `GEBD_LANES`: GPUs of stage 1.
+- `PORTS`: vLLM ports, two GPUs per server.
+- `LLM`: the MLLM of stages 2, 3 and 5. The default is `gpt-5.4-mini` for `eval`, through the OpenAI API (paid, needs
+  `OPENAI_API_KEY`), and empty for `train`, which uses Qwen3.6-27B on the vLLM servers. `LLM=` runs the evaluation split
+  with Qwen3.6-27B.
+- `STEPS`: the stages to run, e.g. `STEPS="5 labels"`.
+- `DRY_RUN=1`: print the commands without running them.
 
-### Event units, key events, interactions, dependencies, release files (`data_pipeline/stage2_event_units` ... `stage5_dependencies`, `inference`, `release`)
+Every stage skips the outputs that already exist, so a stopped run continues with the same command.
 
-Stage 2 captions every GEBD segment of a video with its tracked hands and objects (Qwen3.6-27B on vLLM) and merges
-neighbouring segments that describe one action into event units. Stage 3 asks Qwen3.6-27B which units the ground-truth
-answer rests on (key events, majority over seeds). Stage 4 parses each key-event caption into interactions with
-hand / tool / target roles (text only) and attaches the SAM 2.1 boxes. Stage 5 labels causes / enables dependencies
-between the key events. `release/` writes the Hugging Face files.
+**Outputs** under the split root:
+- stage 3: `key_units/auto/`
+- stage 4: `interaction_parse/`
+- stage 5: `relations/qwen3.6-27b/auto/` (`relations/gpt-5.4-mini/auto/` for the evaluation split)
+- labels: `stage4_inputs/` and `interaction_gt/`
 
-Stage 4 runs in three steps. `build_stage4_inputs.py` turns the key units of a question into its events. These are the key
-units in time order that have an interaction proxy (a hand box overlapping a target box, directly or through a tool, on the
-input frames). For each event it writes the input-frame grid (native frame pairs at 4 fps, `src/data/video.py`), the frames
-inside the event and the SAM 2.1 boxes of the event's role tracks, normalized to 0-1000 (`labels/<qid>.json`). It also writes
-the event text: times and key-unit caption (`fulltrace.jsonl`). A question with more than one key unit needs its stage-5
-relation file, so stage 5 runs first. `g1_parse.py` parses each key-unit caption into actions. `g1_gt.py` combines both into
-the interaction label. We checked this against all 29,970 training labels of the paper. In the training list, every label
-except one is reproduced byte for byte (25,893 of 25,894); a stage-4 parse that changed after its label was built accounts
-for the exception. Some EgoPlan-Bench questions were first labelled on the grouped clip. For them the script builds the
-per-question-clip version, which the training data uses.
+For the training split, the script ends by printing the entries of the paths file that the SPARK-G training data needs.
 
-**Scripts**
-
-| Script | What it does |
-|---|---|
-| `stage2_event_units/caption_segments_with_tracks.py` | Per video: selects the tracks of each GEBD segment, names each object track from its crops, then writes the segment caption (track ids cited) and the hand / tool / target roles |
-| `stage2_event_units/caption_merge_judge.py` | Labels every pair of consecutive segment captions (same_action / contains / overlap / none, from the extracted [action, object] units) and writes the merge groups (`caption_merge.json`) |
-| `stage2_event_units/build_merged_units.py` | Merges each group into one unit with one caption (kept, taken or generated) and the union of roles (`caption_merge/units/<video>_units.json`) |
-| `stage2_event_units/gt_v2/finalize_units.py` | The merged-caption prompt and the keep / take / generate caption rule that `build_merged_units.py` applies along a merge group |
-| `inference/utils.py` | Shared helpers of stages 2-5: context frame selection (native frame pairs at 4 fps), the `data:video/jpeg` frame-sequence payload with its vLLM `media_io_kwargs`, chat payloads (thinking off), requests with retries, JSON extraction |
-| `inference/frame_reader.py` | Frame decoding (decord, else OpenCV) and JPEG encoding of those payloads |
-| `inference/common.py` | `dump_json` (standard JSON output of `caption_merge_judge.py`) |
-| `stage3_key_events/select_key_units.py` | Key units per question: Qwen3.6-27B sees the video, question, answer and units; a unit is key when a majority of the seeds selects it (`key_units/auto/<qid>_key_units.json`) |
-| `stage3_key_events/openai_compat.py` | Sends the vLLM chat requests of stages 2-5 to the OpenAI API instead when `--model gpt-...` (video as images; `OPENAI_API_KEY` from the environment) |
-| `stage4_interactions/interaction_prompt.py` | The stage-4 system prompt `SYS` (with its few-shot examples) |
-| `stage4_interactions/build_stage4_inputs.py` | The per-question inputs of `g1_gt.py` (no model): the aux label (input-frame tokens, events = the key units with an interaction proxy, their frames and SAM 2.1 track boxes) and the full-trace row (event times and key-unit captions), plus the dependency rows and the token grid for SPARK-G |
-| `stage4_interactions/g1_parse.py` | Parses every key-unit caption into actions with hand / tool / target track ids (Qwen3.6-27B, text only) |
-| `stage4_interactions/g1_gt.py` | Builds the per-question interaction label: events, actions, interaction tokens (target box overlapping a hand or tool box) and boxes from the SAM 2.1 tracks |
-| `stage5_dependencies/build_relations.py` | Labels causes / enables between the key events of each question (Qwen3.6-27B with the video) |
-| `release/build_hf_jsonl.py` | Converts the labels into `train.jsonl` and `eval.jsonl`: events, interactions with boxes, dependencies over every event pair, `video.num_tokens` (length of the label's input token grid, used by the scorers) and meta_info |
-| `release/hf_features.py` | The explicit `datasets.Features` schema of the two files (`python hf_features.py` prints `dataset_info.features` for the card) |
-
-**External models and services**
-
-- Qwen3.6-27B served by vLLM (OpenAI-compatible, ports 8004-8007 by default; `stage2_event_units/vllm_server.sh`) for stages 2-5.
-- Optionally the OpenAI API for stages 2-5 (`--model gpt-5.4-mini`). Set `OPENAI_API_KEY` in the environment.
-- Python packages: requests, numpy, opencv-python, Pillow, pyyaml, scipy, pycocotools, decord (optional), datasets (release schema).
-- Paths: `train_gt_root`, `test_gt_root`, `train_tracks_dir`, `train_key_units_dir`, `train_relations_dir`, `aux_labels_dir`, `fulltrace_rows`,
-  and the release inputs in `configs/paths.yaml` (see the comments there). Every script argument that
-  takes a path overrides its config default.
-
-**Order of runs** (`ROOT` = `train_gt_root` or `test_gt_root`; `run_train_gt.py --stages caption final merge key` runs stages 2-3 for a split)
-
-```bash
-# Stage 2: segment captions per video (as run_train_gt.py calls it)
-python data_pipeline/stage2_event_units/caption_segments_with_tracks.py --boundaries $ROOT/gebd/<stem>_long.json \
-    --tracks_dir $ROOT/sam2_v1_hungarian_iou_mnon_qr_iou0p75_dedup_v2_idfix --output_dir $ROOT/segment_captions \
-    --stage all --selection all --naming_mode context --output_order caption_first \
-    --track_mode native_frames --target_fps 15 --max_frames 80 --port 8004
-#   (run_train_gt.py --stages final writes $ROOT/segment_captions/final/<stem>_final.json)
-python data_pipeline/stage2_event_units/caption_merge_judge.py --source final --final_dir $ROOT/segment_captions/final \
-    --json $ROOT/caption_merge/caption_merge.json --base_urls http://localhost:8004/v1 http://localhost:8005/v1
-python data_pipeline/stage2_event_units/build_merged_units.py --final_dir $ROOT/segment_captions/final \
-    --merge $ROOT/caption_merge/caption_merge.json --out_dir $ROOT/caption_merge --base_urls http://localhost:8004/v1
-
-# Stage 3: key events (--captions auto for automatic, unverified captions)
-python data_pipeline/stage3_key_events/select_key_units.py --questions_file $ROOT/train_questions.json \
-    --units_dir $ROOT/caption_merge/units --out_dir $ROOT/key_units --captions auto --base_urls http://localhost:8004/v1
-
-# Stage 5: dependencies between the key events
-python data_pipeline/stage5_dependencies/build_relations.py --questions_file $ROOT/train_questions.json \
-    --key_units_dir $ROOT/key_units/auto --out_dir $ROOT/relations/qwen3.6-27b --skip_missing_key
-
-# Stage 4: interactions. Inputs of g1_gt.py first (no model; needs the stage-3 key units, the SAM 2.1 tracks and the stage-5
-# relation files), then set aux_labels_dir = /path/to/stage4_inputs/labels and fulltrace_rows = /path/to/stage4_inputs/fulltrace.jsonl
-python data_pipeline/stage4_interactions/build_stage4_inputs.py --qids qids.json --out_dir /path/to/stage4_inputs \
-    --key_units_dir $ROOT/key_units/auto --relations_dir $ROOT/relations/qwen3.6-27b/auto
-python data_pipeline/stage4_interactions/g1_parse.py http://localhost:8004/v1 /path/to/interaction_parse qids.json
-python data_pipeline/stage4_interactions/g1_gt.py /path/to/interaction_parse /path/to/interaction_gt qids.json
-
-# Hugging Face files
-python data_pipeline/release/build_hf_jsonl.py --out /path/to/hf_release          # train.jsonl, eval.jsonl, build_report.json
-python data_pipeline/release/hf_features.py                                       # dataset_info.features for the card
-```
+**Notes**
+- **Reruns differ from the released labels.** Stages 2, 3 and 5 sample from an LLM, so a rerun gives other labels than the
+  released ones. The labels of the paper are the [Hugging Face data](https://huggingface.co/datasets/KU-AGI/EgoSPARK).
+  Given the paper's outputs of stages 3-5, the labels step reproduces the paper's training labels byte for byte
+  (`EVENT_TEXT=sentence` for the first 8k questions).
+- **Evaluation split.** The script produces the automatic labels. The paper's evaluation labels were verified by human
+  annotators, starting from these.
+- **Training questions.** `build_train_annotations.py` builds the training questions of EgoTaskQA, ProcObject-10K and
+  EgoPlan-IT. To label other questions, add them to the annotation file in the same record format, which is described in
+  the docstring of that script.
+- **Hugging Face files.** `data_pipeline/release/build_hf_jsonl.py` converts the labels of both splits into `train.jsonl`
+  and `eval.jsonl`.
 
 ## SPARK-G
 

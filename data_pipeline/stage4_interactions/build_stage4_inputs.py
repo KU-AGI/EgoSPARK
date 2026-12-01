@@ -1,4 +1,4 @@
-"""Stage 4, step 0: the per-question inputs of g1_gt.py, built from the outputs of stages 1-3 (and 5).
+"""Labels, step 1 (after stages 4 and 5): the per-question inputs of g1_gt.py, from the outputs of stages 1-3 and 5.
 
 For every listed question, from its stage-3 key units (<key_units_dir>/<qid>_key_units.json), the SAM 2.1 tracks of its
 video (<tracks_dir>/<video>_sam2_tracks.json, after dedup + identity fix), its stage-5 relation file

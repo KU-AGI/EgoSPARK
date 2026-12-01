@@ -1,4 +1,4 @@
-"""Stage 4, step 1: parse every key-unit caption of the listed questions into interactions (actions with hand / tool /
+"""Stage 4: parse every key-unit caption of the listed questions into interactions (actions with hand / tool /
 target track ids) with the prompt SYS of interaction_prompt.py (Qwen3.6-27B on a vLLM server, text only, temperature 0,
 up to 3 attempts with seeds 0-2). One file per question: <out dir>/<qid>.json {qid, units: {K: {actions, ok, ids,
 attempts, caption, roles, start_sec, end_sec}}}. Reruns skip finished questions.

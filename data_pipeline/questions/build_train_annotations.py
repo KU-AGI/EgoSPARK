@@ -38,10 +38,11 @@ A question matching several subsets is written once; qa_type lists every subset 
 
 Record:
   id          '<dataset>/<original question id>'
-  dataset     'EgoTaskQA' | 'ProcObject-10K'
+  dataset     'EgoTaskQA' | 'ProcObject-10K' | 'EgoPlan-Bench' (--extended)
   video_path  absolute local path (where the video is expected when it is missing)
   source      the corpus the video comes from: LEMMA for EgoTaskQA, the annotation's
-              source for ProcObject-10K (HoloAssist, COIN, EgoPER, CaptainCook4D)
+              source for ProcObject-10K (HoloAssist, COIN, EgoPER, CaptainCook4D),
+              Ego4D or EPIC-KITCHENS for EgoPlan-Bench
   question, answer
   qa_type     [subset names] (above)
   meta_info   every other field of the original annotation under its own name (ProcObject's
