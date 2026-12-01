@@ -1,5 +1,5 @@
 """Training-data freeze, step 1 = question list + structural sanity filter + loader views + candidate units
-(step 2 = a video decode check that writes <out>/verify.json, step 3 = bundle.py).
+(steps 2 and 3 = bundle.py: the loader and video check, verify.json, then the training data folder).
 python freeze.py <out dir (new)> [<question list>]
   <question list> (optional): a JSON list of question ids or a .jsonl with question_id per line (e.g. the released train.jsonl);
   candidates are then restricted to these questions. Pass the released train.jsonl to reproduce the paper's training list.

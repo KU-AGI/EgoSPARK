@@ -4,12 +4,12 @@
 # NSH fixed shards (RANK / WORLD_SIZE), NGPU at a time, one per GPU; a shard whose part file exists is skipped, so a rerun resumes;
 # the parts are merged into OUT once all exist.
 #   CK=/path/to/runs/grounder/g2b_step06472.pt OUT=/path/to/pred_train.json bash spark_g/scripts/infer_grounding.sh
-#   CK=... ROWS=/path/to/test_rows.jsonl QIDS=/path/to/test_qids.json OUT=/path/to/pred_test.json bash spark_g/scripts/infer_grounding.sh
+#   CK=... ROWS=<test_gt_root>/test_questions.json QIDS=/path/to/hf/eval.jsonl OUT=/path/to/pred_eval.json bash spark_g/scripts/infer_grounding.sh
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 PY=${PY:-python}                                  # Python of the training environment (torch, transformers)
 DATA=${DATA:-/path/to/sparkg_data}                # training data folder (spark_g/data/bundle.py output)
-ROWS=${ROWS:-$DATA/rows/fulltrace.jsonl}          # question rows (jsonl: question_id, question, video, video_path, ...)
-QIDS=${QIDS:-$DATA/lists/train_full.json}         # question ids (json list)
+ROWS=${ROWS:-$DATA/rows/fulltrace.jsonl}          # question rows: jsonl or json list (evaluation: <test_gt_root>/test_questions.json)
+QIDS=${QIDS:-$DATA/lists/train_full.json}         # question ids: json list, or records with question_id (Hugging Face eval.jsonl)
 CK=${CK:-/path/to/runs/grounder/g2b_step06472.pt}   # grounder checkpoint (final g2b_step*.pt of train_grounding.sh)
 OUT=${OUT:-/path/to/pred_train.json}              # output json {qid: {evidence, actions, relations, ...}}
 BIAS=${BIAS:--2.25}                               # END bias of the pointer (the paper setting)

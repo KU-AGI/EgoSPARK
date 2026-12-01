@@ -6,8 +6,8 @@
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 PY=${PY:-python}                                  # Python of the training environment (torch, transformers)
 W=${W:-/path/to/answers}                          # output dir (part_pred_<rank>.json, eval_<rank>.log, answers_pred.json)
-ROWS=${ROWS:-/path/to/test_rows.jsonl}            # rows of the evaluation questions (question_id, question, video, video_path, gt_answer)
-QIDS=${QIDS:-/path/to/test_qids.json}             # question ids (json list)
+ROWS=${ROWS:-/path/to/grounding_gt/test/test_questions.json}   # the evaluation questions (test_questions.json of the data pipeline)
+QIDS=${QIDS:-/path/to/hf/eval.jsonl}                # question ids: json list, or records with question_id (Hugging Face eval.jsonl)
 PRED=${PRED:-/path/to/pred_test.json}             # grounder predictions of these questions (infer_grounding.sh output)
 CK=${CK:-/path/to/runs/answering/ckpt_ep3.pt}    # answering-module checkpoint (train_answering.sh, final epoch)
 G1=${G1:-/path/to/runs/grounder/g2b_step06472.pt}   # grounder checkpoint the answering module was initialised from

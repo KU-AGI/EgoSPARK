@@ -148,14 +148,15 @@ The other files in `spark_g/` are the models and data loaders that these scripts
 
 ```bash
 python spark_g/data/freeze.py /path/to/freeze /path/to/hf/train.jsonl
-#   video decode check -> /path/to/freeze/verify.json ({"ok": [the question ids whose rows load and whose video decodes]})
-python spark_g/data/bundle.py /path/to/freeze      # -> /path/to/freeze/bundle, the training data folder (DATA)
+python spark_g/data/bundle.py /path/to/freeze      # checks the labels and videos, then -> /path/to/freeze/bundle (DATA)
 ```
 
 ### Stage 1: grounding module
 
 ```bash
 DATA=/path/to/freeze/bundle
+EVAL_ROWS=/path/to/grounding_gt/test/test_questions.json   # the evaluation questions with their clips (see below)
+EVAL_QIDS=/path/to/hf/eval.jsonl                            # the question ids of the benchmark (3,901)
 GCK=/path/to/runs/grounding/g2b_step06472.pt       # the last checkpoint of the training run (paper: step 6472)
 
 # training (4 epochs)
@@ -163,7 +164,7 @@ OUT=/path/to/runs/grounding DATA=$DATA bash spark_g/scripts/train_grounding.sh
 
 # inference: the evidence of the training questions (the input of Stage 2 training) and of the evaluation questions
 CK=$GCK DATA=$DATA OUT=/path/to/pred_train.json bash spark_g/scripts/infer_grounding.sh
-CK=$GCK ROWS=/path/to/eval_rows.jsonl QIDS=/path/to/eval_qids.json OUT=/path/to/pred_eval.json bash spark_g/scripts/infer_grounding.sh
+CK=$GCK ROWS=$EVAL_ROWS QIDS=$EVAL_QIDS OUT=/path/to/pred_eval.json bash spark_g/scripts/infer_grounding.sh
 ```
 
 ### Stage 2: answering module
@@ -173,13 +174,13 @@ CK=$GCK ROWS=/path/to/eval_rows.jsonl QIDS=/path/to/eval_qids.json OUT=/path/to/
 PRED=/path/to/pred_train.json G1CK=$GCK DATA=$DATA OUT=/path/to/runs/answering bash spark_g/scripts/train_answering.sh
 
 # inference: the answers of the evaluation questions from the predicted evidence -> /path/to/answers/answers_pred.json
-CK=/path/to/runs/answering/ckpt_ep3.pt G1=$GCK ROWS=/path/to/eval_rows.jsonl QIDS=/path/to/eval_qids.json \
+CK=/path/to/runs/answering/ckpt_ep3.pt G1=$GCK ROWS=$EVAL_ROWS QIDS=$EVAL_QIDS \
   PRED=/path/to/pred_eval.json W=/path/to/answers bash spark_g/scripts/infer_answering.sh
 ```
 
-- `eval_rows.jsonl`: one line per evaluation question with `question_id`, `question`, `user_text` (`"Question: " +
-  question`), `video_path` and `gt_answer`. The clips are those of `prepare_test_videos.py`
-  (`STEPS=0 bash data_pipeline/run_pipeline.sh eval`). `eval_qids.json` is a JSON list of question ids.
+- `EVAL_ROWS` is the `test_questions.json` that stage 0 of the data pipeline writes with the 15 fps clips
+  (`STEPS=0 bash data_pipeline/run_pipeline.sh eval`). `EVAL_QIDS` takes the question ids from the Hugging Face
+  `eval.jsonl`, or from a JSON list of ids.
 - `pred_eval.json` (evidence) and `answers_pred.json` (answers) are scored in [Evaluation](#evaluation-eval).
 
 ## Evaluation (`eval/`)

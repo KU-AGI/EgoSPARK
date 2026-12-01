@@ -42,7 +42,43 @@ from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: E40
 from transformers.video_utils import VideoMetadata  # noqa: E402
 from src.data.collator import prompt_text  # noqa: E402
 from src.data.prompts import SYSTEM_PROMPTS  # noqa: E402
-from src.data.video import load_video as _load_video  # noqa: E402
+from src.data.video import load_video as _load_video, video_info  # noqa: E402
+
+
+def _records(fn):
+    """the records of a json list or of a jsonl file"""
+    with open(fn) as f:
+        c = f.read(1)
+        while c.isspace():
+            c = f.read(1)
+        f.seek(0)
+        if c == '[':
+            yield from json.load(f)
+        else:
+            for l in f:
+                if l.strip():
+                    yield json.loads(l)
+
+
+def read_rows(fn, only=None):
+    """question rows (inference input) from a jsonl file or a json list, e.g. <test_gt_root>/test_questions.json of the data
+    pipeline; only: the question ids to keep. A row without them gets user_text 'Question: <question>' (the user text of the
+    training rows), gt_answer = its answer, and the fps and frame count of its video (event times are frame / fps)."""
+    for r in _records(fn):
+        if only is not None and r['question_id'] not in only:
+            continue
+        r.setdefault('user_text', 'Question: ' + r['question'])
+        if 'gt_answer' not in r and 'answer' in r:
+            r['gt_answer'] = r['answer']
+        if 'fps' not in r:
+            r['fps'], r['num_frames'] = video_info(r['video_path'])
+        yield r
+
+
+def read_qids(fn):
+    """question ids from a json list of ids, or from the question_id of each record of a jsonl / json list
+    (e.g. the Hugging Face eval.jsonl)"""
+    return [x if isinstance(x, str) else x['question_id'] for x in _records(fn)]
 
 
 def load_video(r, fps, tries=6):

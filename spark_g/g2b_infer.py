@@ -10,7 +10,7 @@ stage full: one mode (--mode combined|content) and one END bias (--end_bias) -> 
   post-selection cache) -> one pass-2 forward over the full sequence -> f_S readout (g2_infer.readout) and f_R (argmax) ->
   {qid: {evidence, actions, relations, rel_probs, g2b}} (the prediction format scored by eval/scoring and read by the answering module).
   The paper setting: --stage full --mode combined --end_bias -2.25.
-python g2b_infer.py <ckpt> <rows jsonl> <qids json> <out json> --stage select|full [...]"""
+python g2b_infer.py <ckpt> <rows (jsonl or json list, stage_g.read_rows)> <qids (stage_g.read_qids)> <out json> --stage select|full [...]"""
 import argparse, builtins, json, os, sys, time
 import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,10 +38,9 @@ def main(a):
     assert 'g2b_data' not in sys.modules and 'g2_data' not in sys.modules
     WS, RK = int(os.environ.get('WORLD_SIZE', 1)), int(os.environ.get('RANK', 0))
     FC = json.load(open(a.force_cands)) if a.force_cands else {}
-    want = set(json.load(open(a.qids))); SH = json.load(open(a.shuf)) if a.shuf else {}; need = want | set(SH.values()); R = {}
-    for l in open(a.rows):
-        r = json.loads(l)
-        if r['question_id'] in need and r['question_id'] not in R: R[r['question_id']] = {k: r[k] for k in KEEP if k in r}
+    want = set(SG.read_qids(a.qids)); SH = json.load(open(a.shuf)) if a.shuf else {}; need = want | set(SH.values()); R = {}
+    for r in SG.read_rows(a.rows, need):   # jsonl or json list (stage_g.read_rows)
+        if r['question_id'] not in R: R[r['question_id']] = {k: r[k] for k in KEEP if k in r}
     S = torch.load(a.ckpt, map_location='cpu', weights_only=False); pc = dict(S['pcfg']); thr = S.get('thr_b') if a.thr_b is None else a.thr_b
     assert thr is not None, 'checkpoint has no calibrated thr_b'; pc['thr_b'] = thr
     m = GB.G2b(S['cfg'], pc); m.load_ckpt(a.ckpt); G, H, PS = m.G, m.H, m.PS; G.eval(); H.eval(); PS.eval(); c = PS.cfg

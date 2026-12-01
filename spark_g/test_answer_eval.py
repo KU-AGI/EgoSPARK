@@ -1,7 +1,8 @@
 """Answering inference: a trained answering module answers the evaluation questions from the grounder's predicted evidence.
 Arms: bn (the SPARK-G answering module: evidence bottleneck, LoRA_A from a bn_train.py checkpoint, --bn_arm full, sys bn), op1 / v
 (one-pass format and its video-only control; they need op_model.py, which is not part of this release).
-Inputs: --rows (jsonl of the evaluation questions: question_id, question, video, video_path, gt_answer, ...), --qids (json list),
+Inputs: --rows (the evaluation questions, jsonl or json list, e.g. <test_gt_root>/test_questions.json; stage_g.read_rows),
+--qids (json list of ids, or records with question_id such as the Hugging Face eval.jsonl),
 --pred (grounder predictions {qid: {evidence, actions, relations}}, g2b_infer.py --stage full output), --g1 (grounder checkpoint;
 --g1_kind g2b for SPARK-G), --ckpt (answering-module checkpoint).
 Conditions: pred (own predicted evidence; the paper setting), preddonor<k> (matched donor question's predicted evidence: other video,
@@ -37,10 +38,9 @@ def main(a):
             json.dump(allr, open(os.path.join(a.out, 'answers_%s.json' % c), 'x'), indent=0); print(c, len(allr), 'from', len(parts), 'parts')
         return
     os.makedirs(a.out, exist_ok=True)
-    R = {}
-    for l in open(a.rows):
-        r = json.loads(l); R[r['question_id']] = r
-    Q = sorted(json.load(open(a.qids))); P = json.load(open(a.pred)); DN = donor_index(Q, P, R)
+    import stage_g as SG
+    Q = sorted(SG.read_qids(a.qids)); R = {r['question_id']: r for r in SG.read_rows(a.rows, set(Q))}
+    P = json.load(open(a.pred)); DN = donor_index(Q, P, R)
     C = torch.load(a.ckpt, map_location='cpu')
     if a.arm == 'bn':
         import bn_model as BM
