@@ -7,7 +7,9 @@
 <meta name="description" content="EgoSPARK: a benchmark for grounded causal question answering in egocentric videos, with key events, hand-object interactions with roles and associations, and typed event dependencies.">
 <meta property="og:title" content="EgoSPARK: Do Video Models Find the Right Evidence for Egocentric Causal Question Answering?">
 <meta property="og:description" content="29.8K egocentric causal questions with key events, hand-object interactions and typed dependencies. Answers count only when their evidence holds.">
-<meta property="og:image" content="assets/img/teaser.webp">
+<meta property="og:image" content="https://ku-agi.github.io/EgoSPARK/assets/img/og.jpg">
+<meta property="og:url" content="https://ku-agi.github.io/EgoSPARK/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +23,7 @@
   --grad-soft: linear-gradient(180deg, #FFFFFF 0%, #F3F8FF 100%);
   --hand: #D9711C; --tool: #C2185B; --target: #2E8B57;
   --e1: #5B9BD5; --e2: #7E88AF;
+  --c-when: #2F6DB3; --c-what: #7A3FA0; --c-how: #1E7B6A;
   --shadow: 0 10px 30px rgba(15, 23, 42, .08);
   --shadow-lg: 0 24px 60px rgba(15, 23, 42, .12);
   --ring: rgba(59, 130, 246, .35);
@@ -38,6 +41,7 @@
     --blue: #7DB2FF; --blue-2: #60A5FA; --teal: #2DD4BF; --teal-2: #2DD4BF; --navy: #93C5FD;
     --grad-soft: linear-gradient(180deg, #111A2E 0%, #0F1B33 100%);
     --hand: #F0A04B; --tool: #F0629A; --target: #4CC38A;
+    --c-when: #7FB0EE; --c-what: #C39BE0; --c-how: #4FC7AE;
     --shadow: 0 10px 30px rgba(0, 0, 0, .35); --shadow-lg: 0 24px 60px rgba(0, 0, 0, .45);
     --best-bg: rgba(45, 212, 191, .16); --best-tx: #5EEAD4;
     --tag-bg: rgba(96, 165, 250, .14); --tag-tx: #93C5FD;
@@ -52,6 +56,7 @@
   --blue: #7DB2FF; --blue-2: #60A5FA; --teal: #2DD4BF; --teal-2: #2DD4BF; --navy: #93C5FD;
   --grad-soft: linear-gradient(180deg, #111A2E 0%, #0F1B33 100%);
   --hand: #F0A04B; --tool: #F0629A; --target: #4CC38A;
+  --c-when: #7FB0EE; --c-what: #C39BE0; --c-how: #4FC7AE;
   --shadow: 0 10px 30px rgba(0, 0, 0, .35); --shadow-lg: 0 24px 60px rgba(0, 0, 0, .45);
   --best-bg: rgba(45, 212, 191, .16); --best-tx: #5EEAD4;
   --tag-bg: rgba(96, 165, 250, .14); --tag-tx: #93C5FD;
@@ -61,30 +66,30 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+html { scroll-behavior: smooth; scroll-padding-top: 86px; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 400 18.5px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3, h4 { font-family: "Plus Jakarta Sans", Inter, sans-serif; color: var(--text); margin: 0; letter-spacing: -.01em; }
-h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.2; font-weight: 800; }
-h3 { font-size: 19px; line-height: 1.35; font-weight: 700; }
+h2 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.2; font-weight: 800; }
+h3 { font-size: 21px; line-height: 1.35; font-weight: 700; }
 p { margin: 0; }
 code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-.wrap.wide { max-width: 1320px; }
-section { padding: 96px 0; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+.wrap.wide { max-width: 1480px; }
+section { padding: 120px 0; }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 Inter, sans-serif; letter-spacing: .08em;
+  display: inline-flex; align-items: center; gap: 8px; font: 600 14.5px/1 Inter, sans-serif; letter-spacing: .08em;
   text-transform: uppercase; color: var(--teal); margin-bottom: 14px;
 }
 .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--grad); }
-.lead { color: var(--text-2); font-size: 18px; max-width: 760px; margin-top: 14px; }
-.sec-head { margin-bottom: 40px; }
+.lead { color: var(--text-2); font-size: 20.5px; max-width: 900px; margin-top: 16px; }
+.sec-head { margin-bottom: 48px; }
 .card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
@@ -97,22 +102,22 @@ section { padding: 96px 0; }
   position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
   background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border);
 }
-.nav .wrap { display: flex; align-items: center; gap: 22px; height: 62px; }
-.brand { display: flex; align-items: center; gap: 10px; font: 800 18px/1 "Plus Jakarta Sans", sans-serif; color: var(--text); white-space: nowrap; }
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 21px/1 "Plus Jakarta Sans", sans-serif; color: var(--text); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand svg { width: 30px; height: 30px; }
+.brand svg { width: 38px; height: 38px; }
 .nav-links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .nav-links::-webkit-scrollbar { display: none; }
-.nav-links a { color: var(--text-2); font-size: 14.5px; font-weight: 500; padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.nav-links a { color: var(--text-2); font-size: 16px; font-weight: 500; padding: 9px 14px; border-radius: 999px; white-space: nowrap; }
 .nav-links a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
 .theme-btn {
-  flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
+  flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
   color: var(--text-2); display: grid; place-items: center; cursor: pointer;
 }
-.theme-btn svg { width: 17px; height: 17px; }
+.theme-btn svg { width: 19px; height: 19px; }
 
 /* hero */
-.hero { position: relative; padding: 72px 0 88px; overflow: hidden; }
+.hero { position: relative; padding: 88px 0 108px; overflow: hidden; }
 .hero::before {
   content: ""; position: absolute; inset: -20% -10% auto auto; width: 820px; height: 820px; border-radius: 50%;
   background: radial-gradient(circle, rgba(59,130,246,.16) 0%, rgba(20,184,166,.08) 40%, transparent 70%); pointer-events: none;
@@ -121,33 +126,34 @@ section { padding: 96px 0; }
   content: ""; position: absolute; left: -200px; bottom: -280px; width: 640px; height: 640px; border-radius: 50%;
   background: radial-gradient(circle, rgba(20,184,166,.10) 0%, transparent 65%); pointer-events: none;
 }
-.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.22fr 1fr; gap: 44px; align-items: center; }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 52px; align-items: center; }
 .venue {
   display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--surface);
-  border: 1px solid var(--border); font-size: 13.5px; font-weight: 500; color: var(--text-2); box-shadow: var(--shadow);
+  border: 1px solid var(--border); font-size: 15px; font-weight: 500; color: var(--text-2); box-shadow: var(--shadow);
 }
-.venue b { background: var(--grad); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
-.hero h1 { font-size: clamp(52px, 7.4vw, 84px); line-height: 1; font-weight: 800; letter-spacing: -.035em; margin: 22px 0 16px; }
+.venue b { background: var(--grad); color: #fff; font-size: 13px; padding: 3px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.hero h1 { font-size: clamp(56px, 8vw, 108px); line-height: 1; font-weight: 800; letter-spacing: -.035em; margin: 22px 0 16px; }
 .hero h1 .spark { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero .title { font: 700 clamp(20px, 2.2vw, 25px)/1.35 "Plus Jakarta Sans", sans-serif; color: var(--text); max-width: 560px; }
-.hero .tagline { color: var(--text-2); font-size: 17.5px; margin-top: 16px; max-width: 540px; }
-.authors { margin-top: 26px; font-size: 15.5px; line-height: 1.8; color: var(--text); }
+.hero .title { font: 700 clamp(22px, 2.4vw, 31px)/1.33 "Plus Jakarta Sans", sans-serif; color: var(--text); max-width: 660px; }
+.hero .tagline { color: var(--text-2); font-size: 19.5px; margin-top: 18px; max-width: 640px; }
+.authors { margin-top: 28px; font-size: 17px; line-height: 1.8; color: var(--text); }
 .authors sup { color: var(--teal); font-weight: 600; margin-left: 1px; }
-.affil { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
-.btns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 28px; }
+.authors span { white-space: nowrap; }
+.affil { font-size: 15.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+.btns { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 32px; }
 .btn {
-  display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border-radius: 999px; font-weight: 600; font-size: 14.5px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; font-weight: 600; font-size: 16px;
   background: var(--surface); color: var(--text); border: 1px solid var(--border-2); transition: transform .18s ease, box-shadow .18s ease, border-color .18s;
 }
 .btn:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--blue-2); }
-.btn svg { width: 16px; height: 16px; flex: none; }
+.btn svg { width: 18px; height: 18px; flex: none; }
 .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn.primary:hover { border-color: var(--text); }
 
 /* hero visual */
-.stage { position: relative; padding: 40px 0 0 26px; }
+.stage { position: relative; padding: 54px 0 0 30px; }
 .holo {
-  position: relative; border-radius: 26px; padding: 18px; background: color-mix(in srgb, var(--surface) 86%, transparent);
+  position: relative; border-radius: 28px; padding: 22px; background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border); box-shadow: var(--shadow-lg); backdrop-filter: blur(6px);
 }
 .holo::before {
@@ -155,29 +161,29 @@ section { padding: 96px 0; }
   background: linear-gradient(135deg, rgba(59,130,246,.55), rgba(20,184,166,.35) 40%, transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.holo-q { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; padding: 4px 4px 12px 84px; color: var(--text); min-height: 52px; }
-.chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font: 700 11.5px/1.6 Inter, sans-serif; letter-spacing: .02em; flex: none; }
+.holo-q { display: flex; gap: 10px; align-items: flex-start; font-size: 16.5px; line-height: 1.5; padding: 4px 4px 14px 118px; color: var(--text); min-height: 70px; }
+.chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font: 700 12.5px/1.6 Inter, sans-serif; letter-spacing: .02em; flex: none; }
 .chip.q { background: var(--navy); color: #fff; }
 :root[data-theme="dark"] .chip.q { color: #0B1220; }
-.timeline { position: relative; height: 40px; margin: 0 6px 10px; }
-.timeline .rail { position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--border-2); border-radius: 2px; }
-.timeline .seg { position: absolute; top: 5px; height: 18px; border-radius: 5px; display: grid; place-items: center; color: #fff; font: 700 11px/1 Inter, sans-serif; }
-.timeline .tick { position: absolute; top: 25px; font-size: 11px; line-height: 1; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+.timeline { position: relative; height: 46px; margin: 0 6px 12px; }
+.timeline .rail { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: var(--border-2); border-radius: 2px; }
+.timeline .seg { position: absolute; top: 4px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: #fff; font: 700 12.5px/1 Inter, sans-serif; }
+.timeline .tick { position: absolute; top: 30px; font-size: 12.5px; line-height: 1; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
 .timeline .tick.first { transform: none; } .timeline .tick.last { transform: translateX(-100%); }
 .frames { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; }
 .frame { border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
 .frame img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.frame figcaption { padding: 8px 10px 10px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.frame figcaption { padding: 10px 12px 12px; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
 .frame figcaption b { color: var(--text); font-weight: 600; }
-.ev { display: inline-block; padding: 0 6px; border-radius: 5px; color: #fff; font-weight: 700; font-size: 11.5px; margin-right: 4px; }
+.ev { display: inline-block; padding: 0 7px; border-radius: 5px; color: #fff; font-weight: 700; font-size: 12.5px; margin-right: 4px; }
 .roles { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-.role { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 1px 8px 1px 6px; border-radius: 999px; border: 1.5px solid currentColor; }
+.role { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 1px 8px 1px 6px; border-radius: 999px; border: 1.5px solid currentColor; }
 .role::before { content: ""; width: 8px; height: 8px; border-radius: 2px; border: 2px solid currentColor; }
 .role.hand { color: var(--hand); } .role.tool { color: var(--tool); } .role.target { color: var(--target); }
-.dep { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 13.5px; color: var(--text-2); }
+.dep { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; font-size: 15px; color: var(--text-2); }
 .dep svg { width: 120px; height: 22px; }
 .dep b { color: var(--teal); font-style: italic; }
-.mascot { position: absolute; left: -10px; top: -10px; width: 122px; height: 122px; z-index: 3; }
+.mascot { position: absolute; left: -24px; top: -26px; width: 158px; height: 158px; z-index: 3; }
 .mascot .bob { animation: bob 4.2s ease-in-out infinite; }
 .mascot .shadow { position: absolute; left: 26px; right: 26px; bottom: -6px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(15,23,42,.22), transparent); animation: shadow 4.2s ease-in-out infinite; }
 .sparkle { position: absolute; width: 14px; height: 14px; color: var(--teal-2); animation: twinkle 3s ease-in-out infinite; pointer-events: none; }
@@ -196,83 +202,92 @@ section { padding: 96px 0; }
 /* stats */
 .stats { margin-top: -28px; position: relative; z-index: 2; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.stat { padding: 24px 24px 22px; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.stat { padding: 28px 28px 26px; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
 .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 .stat::after { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--grad); opacity: .85; }
-.stat .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--blue-2); margin-bottom: 14px; }
-.stat .ico svg { width: 22px; height: 22px; }
-.stat .num { font: 800 34px/1.1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; }
-.stat .lbl { font-weight: 600; margin-top: 4px; }
-.stat .sub { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.stat .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--blue-2); margin-bottom: 14px; }
+.stat .ico svg { width: 25px; height: 25px; }
+.stat .num { font: 800 42px/1.1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; }
+.stat .lbl { font-weight: 600; margin-top: 4px; font-size: 19px; }
+.stat .sub { font-size: 15.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 
 /* figure */
-.figure { padding: 18px; }
+.figure { padding: 22px; }
 .figure .img { background: var(--figure-bg); border-radius: 14px; overflow: hidden; }
-.figure figcaption { font-size: 14.5px; color: var(--text-2); margin-top: 14px; line-height: 1.6; padding: 0 4px; }
+.figure figcaption { font-size: 16.5px; color: var(--text-2); margin-top: 14px; line-height: 1.6; padding: 0 4px; }
 .figure figcaption b { color: var(--text); }
 
 /* compare */
-.compare { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: stretch; }
-.cmp { padding: 30px; }
+.compare { display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: stretch; }
+.cmp { padding: 36px; }
 .cmp h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
 .cmp.old { background: var(--surface-2); box-shadow: none; }
 .cmp.old h3 { color: var(--text-2); }
 .cmp.new { position: relative; overflow: hidden; }
 .cmp.new::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--grad); }
-.cmp ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.cmp li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 16px; line-height: 1.5; }
-.cmp li svg { width: 20px; height: 20px; margin-top: 2px; }
+.cmp ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.cmp li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; font-size: 18px; line-height: 1.5; }
+.cmp li svg { width: 22px; height: 22px; margin-top: 3px; }
 .cmp.old li svg { color: var(--muted); }
 .cmp.new li svg { color: var(--teal-2); }
-.cmp li small { display: block; color: var(--muted); font-size: 14px; }
-.cmp .gap { margin: 18px 0 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.cmp li small { display: block; color: var(--muted); font-size: 15.5px; }
+.cmp .gap { margin: 22px 0 12px; font-size: 14.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .cmp.old li.miss { color: var(--muted); }
 .cmp.old li.miss svg { color: #E25C5C; }
 .qmark { font-weight: 700; color: var(--teal); }
 
-/* steps */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
-.step { padding: 22px; position: relative; transition: transform .2s ease, box-shadow .2s ease; }
-.step:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-.step .n { position: absolute; top: 18px; right: 20px; font: 800 13px/1 "Plus Jakarta Sans", sans-serif; color: var(--muted); }
-.step .ill { height: 104px; border-radius: 14px; background: var(--grad-soft); border: 1px solid var(--border); margin-bottom: 16px; display: grid; place-items: center; overflow: hidden; }
-.step .ill svg { width: 100%; height: 100%; }
-.step .q { font-size: 12.5px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
-.step p { font-size: 15px; color: var(--text-2); margin-top: 8px; line-height: 1.55; }
+/* evidence: the three kinds of the paper (when / what & where / how) */
+.evid { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 22px; margin-bottom: 30px; align-items: stretch; }
+.ecard { padding: 28px; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.ecard:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.ecard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--k); }
+.ecard.when { --k: var(--c-when); } .ecard.what { --k: var(--c-what); } .ecard.how { --k: var(--c-how); }
+.ecard .ill { height: 128px; border-radius: 16px; background: var(--grad-soft); border: 1px solid var(--border); margin-bottom: 20px; display: grid; place-items: center; overflow: hidden; }
+.ecard .ill svg { width: 100%; height: 100%; }
+.ecard .q { display: inline-block; font: 700 13.5px/1 Inter, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #fff; background: var(--k); padding: 6px 11px; border-radius: 999px; margin-bottom: 12px; }
+:root[data-theme="dark"] .ecard .q { color: #0B1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ecard .q { color: #0B1220; } }
+.ecard h3 { font-size: 23px; }
+.ecard p { font-size: 16.5px; color: var(--text-2); margin-top: 10px; line-height: 1.6; }
+.parts { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.parts li { padding: 14px 14px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); font-size: 15px; color: var(--text-2); line-height: 1.45; }
+.parts li b { display: flex; align-items: center; gap: 7px; color: var(--text); font: 700 16px/1.2 "Plus Jakarta Sans", sans-serif; margin-bottom: 5px; }
+.parts li svg { width: 20px; height: 20px; flex: none; color: var(--c-what); }
+.qmark.when { color: var(--c-when); } .qmark.what { color: var(--c-what); } .qmark.how { color: var(--c-how); }
 
 /* metrics */
-.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-.metric { padding: 20px; }
-.metric .rq { font: 700 12px/1 Inter, sans-serif; letter-spacing: .07em; color: var(--teal); text-transform: uppercase; }
-.metric h3 { font-size: 17px; margin: 8px 0 12px; }
+.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.metric { padding: 24px; }
+.metric .rq { font: 700 13px/1 Inter, sans-serif; letter-spacing: .07em; color: var(--teal); text-transform: uppercase; }
+.metric h3 { font-size: 19.5px; margin: 10px 0 14px; }
 .metric dl { margin: 0; display: grid; gap: 9px; }
-.metric dt { font: 600 14px/1.3 "JetBrains Mono", monospace; color: var(--text); }
-.metric dd { margin: 2px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.5; }
+.metric dt { font: 600 15.5px/1.3 "JetBrains Mono", monospace; color: var(--text); }
+.metric dd { margin: 3px 0 0; font-size: 15px; color: var(--text-2); line-height: 1.5; }
 .metric.gcr { background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 70%, #DBEAFE) 0%, var(--surface) 70%); border-color: color-mix(in srgb, var(--blue-2) 35%, var(--border)); }
-.gcr-note { margin-top: 18px; padding: 16px 20px; display: flex; gap: 14px; align-items: center; font-size: 15px; color: var(--text-2); }
-.gcr-note svg { width: 54px; height: 54px; flex: none; }
+.gcr-note { margin-top: 20px; padding: 18px 24px; display: flex; gap: 18px; align-items: center; font-size: 17px; color: var(--text-2); }
+.gcr-note svg { width: 72px; height: 72px; flex: none; }
 .gcr-note b { color: var(--text); }
 
 /* leaderboard */
 .lb-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .fbtn {
-  font: 500 14px/1 Inter, sans-serif; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface);
+  font: 500 15.5px/1 Inter, sans-serif; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface);
   color: var(--text-2); cursor: pointer; transition: all .15s;
 }
 .fbtn:hover { border-color: var(--blue-2); color: var(--text); }
 .fbtn[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .lb-card { padding: 6px; }
 .lb-scroll { overflow-x: auto; border-radius: 18px; }
-table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; min-width: 980px; }
-.lb th, .lb td { padding: 10px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15.5px; min-width: 1120px; }
+.lb th, .lb td { padding: 12px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .lb thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
-.lb .grp th { font: 700 11.5px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 10px 8px; text-align: center; border-bottom: none; }
+.lb .grp th { font: 700 12.5px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 10px 8px; text-align: center; border-bottom: none; }
 .lb .grp th span { display: block; padding-bottom: 7px; border-bottom: 2px solid var(--border-2); }
 .lb .grp th.g-ans span { border-color: #94A3B8; } .lb .grp th.g-t span { border-color: var(--e1); }
 .lb .grp th.g-s span { border-color: var(--target); } .lb .grp th.g-d span { border-color: var(--e2); }
 .lb .grp th.g-g span { border-color: var(--teal-2); }
-.lb .cols th { font-weight: 600; color: var(--text-2); font-size: 13px; cursor: pointer; user-select: none; }
+.lb .cols th { font-weight: 600; color: var(--text-2); font-size: 14.5px; cursor: pointer; user-select: none; }
 .lb .cols th.nosort { cursor: default; }
 .lb .cols th:hover:not(.nosort) { color: var(--text); }
 .lb .cols th .arr { display: inline-block; width: 10px; color: var(--teal); }
@@ -281,8 +296,8 @@ table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 .lb thead th.sys { z-index: 3; }
 .lb td.rank, .lb th.rank { text-align: center; color: var(--muted); width: 40px; }
 .lb td.sys .name { font-weight: 600; color: var(--text); }
-.lb td.sys .meta { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-.lb .ours { display: inline-block; margin-left: 6px; margin-top: 2px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--tag-bg); color: var(--tag-tx); vertical-align: 1px; }
+.lb td.sys .meta { display: block; font-size: 13.5px; color: var(--muted); margin-top: 1px; }
+.lb .ours { display: inline-block; margin-left: 6px; margin-top: 2px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--tag-bg); color: var(--tag-tx); vertical-align: 1px; }
 .lb td.v { font-variant-numeric: tabular-nums; color: var(--text); }
 .lb td.v.na { color: var(--muted); }
 .lb td.v.best span { background: var(--best-bg); color: var(--best-tx); font-weight: 700; padding: 2px 6px; border-radius: 6px; }
@@ -290,8 +305,8 @@ table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 .lb tbody tr:hover td { background: var(--surface-2); }
 .lb tbody tr:last-child td { border-bottom: none; }
 .lb .sep td { padding: 0; height: 0; }
-.lb-hint { display: none; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-.lb-note { font-size: 14px; color: var(--muted); margin-top: 16px; line-height: 1.65; }
+.lb-hint { display: none; font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+.lb-note { font-size: 15.5px; color: var(--muted); margin-top: 16px; line-height: 1.65; }
 .lb-note b { color: var(--text-2); }
 
 /* findings */
@@ -301,68 +316,68 @@ table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 .findings .lead { color: #B6C3D6; }
 .big { display: grid; grid-template-columns: auto 1fr auto; gap: 34px; align-items: center; padding: 34px 38px; border-radius: 26px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); margin-bottom: 22px; }
 .big .n { font: 800 clamp(64px, 9vw, 104px)/1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.04em; background: linear-gradient(135deg, #93C5FD, #6EE7D8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.big p { font-size: 19px; line-height: 1.55; color: #E2E8F0; }
-.big p small { display: block; color: #9FB0C8; font-size: 15px; margin-top: 8px; }
-.big .mini { width: 96px; height: 96px; }
-.fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.fcard { padding: 22px; border-radius: 22px; background: rgba(255,255,255,.95); color: #0F172A; box-shadow: 0 14px 40px rgba(0,0,0,.25); }
-.fcard .rq { font: 700 12px/1 Inter, sans-serif; letter-spacing: .07em; color: #0D9488; text-transform: uppercase; }
-.fcard h3 { color: #0F172A; font-size: 17px; margin: 10px 0 10px; }
-.fcard p { font-size: 14.5px; color: #475569; line-height: 1.55; }
-.fcard .ill { height: 64px; margin-bottom: 8px; }
+.big p { font-size: 21.5px; line-height: 1.55; color: #E2E8F0; }
+.big p small { display: block; color: #9FB0C8; font-size: 16.5px; margin-top: 8px; }
+.big .mini { width: 132px; height: 132px; }
+.fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.fcard { padding: 26px; border-radius: 22px; background: rgba(255,255,255,.95); color: #0F172A; box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+.fcard .rq { font: 700 13px/1 Inter, sans-serif; letter-spacing: .07em; color: #0D9488; text-transform: uppercase; }
+.fcard h3 { color: #0F172A; font-size: 19.5px; margin: 10px 0 10px; }
+.fcard p { font-size: 16px; color: #475569; line-height: 1.55; }
+.fcard .ill { height: 74px; margin-bottom: 8px; }
 .fcard .ill svg { width: 100%; height: 100%; }
 .err-fig { margin-top: 22px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 26px; align-items: center; padding: 26px; border-radius: 26px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
 .err-fig .img { background: #fff; border-radius: 16px; padding: 10px; }
-.err-fig p { color: #CBD5E1; font-size: 16px; line-height: 1.65; }
+.err-fig p { color: #CBD5E1; font-size: 17.5px; line-height: 1.65; }
 .err-fig p + p { margin-top: 12px; }
 
 /* tabs */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .tab {
-  font: 600 14.5px/1 Inter, sans-serif; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface);
+  font: 600 16px/1 Inter, sans-serif; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface);
   color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .15s;
 }
 .tab:hover { color: var(--text); border-color: var(--blue-2); }
 .tab[aria-selected="true"] { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(37,99,235,.25); }
-.tab .k { font-size: 11px; opacity: .8; font-weight: 700; }
-.ex-panel { padding: 18px; }
+.tab .k { font-size: 12px; opacity: .8; font-weight: 700; }
+.ex-panel { padding: 22px; }
 .ex-panel .img { background: #fff; border-radius: 14px; overflow: hidden; }
-.ex-panel .cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14.5px; color: var(--text-2); margin-top: 14px; padding: 0 4px; }
+.ex-panel .cap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 16px; color: var(--text-2); margin-top: 16px; padding: 0 4px; }
 .ex-panel .cap b { color: var(--text); }
 
 /* data */
-.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.chart { padding: 26px; }
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.chart { padding: 32px; }
 .chart h3 { margin-bottom: 4px; }
-.chart .desc { font-size: 14.5px; color: var(--muted); margin-bottom: 16px; }
-.bars { display: grid; gap: 10px; margin-top: 6px; }
-.bar { display: grid; grid-template-columns: 150px 1fr 74px; gap: 12px; align-items: center; font-size: 14.5px; }
+.chart .desc { font-size: 16px; color: var(--muted); margin-bottom: 16px; }
+.bars { display: grid; gap: 12px; margin-top: 8px; }
+.bar { display: grid; grid-template-columns: 178px 1fr 86px; gap: 14px; align-items: center; font-size: 16px; }
 .bar .lab { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar .lab small { color: var(--muted); font-size: 12px; margin-left: 4px; }
-.bar .track { height: 12px; background: var(--surface-2); border-radius: 0 4px 4px 0; position: relative; }
+.bar .lab small { color: var(--muted); font-size: 13px; margin-left: 4px; }
+.bar .track { height: 14px; background: var(--surface-2); border-radius: 0 4px 4px 0; position: relative; }
 .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--grad); transition: width .5s cubic-bezier(.2,.8,.2,1); min-width: 2px; }
-.bar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 14px; }
-.chart table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
-.chart details { margin-top: 16px; font-size: 14px; color: var(--muted); }
+.bar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 15.5px; }
+.chart table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+.chart details { margin-top: 18px; font-size: 15px; color: var(--muted); }
 .chart summary { cursor: pointer; }
 .chart td, .chart th { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); }
 .chart td:last-child, .chart th:last-child { text-align: right; }
-.splits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
-.split { padding: 20px 22px; }
-.split .num { font: 800 26px/1.1 "Plus Jakarta Sans", sans-serif; }
+.splits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
+.split { padding: 24px 28px; }
+.split .num { font: 800 32px/1.1 "Plus Jakarta Sans", sans-serif; }
 .split .lbl { font-weight: 600; margin-top: 2px; }
-.split .sub { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.split .sub { font-size: 15.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 
 /* resources + bibtex */
-.res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 26px; }
-.res a.card { display: flex; gap: 16px; align-items: center; padding: 22px; color: var(--text); transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
+.res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 28px; }
+.res a.card { display: flex; gap: 18px; align-items: center; padding: 26px; color: var(--text); transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
 .res a.card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--blue-2); }
-.res .ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--blue-2); flex: none; }
-.res .ico svg { width: 24px; height: 24px; }
-.res b { display: block; font-size: 16.5px; }
-.res span { font-size: 14px; color: var(--muted); }
+.res .ico { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--blue-2); flex: none; }
+.res .ico svg { width: 27px; height: 27px; }
+.res b { display: block; font-size: 19px; }
+.res span { font-size: 15.5px; color: var(--muted); }
 .bib { position: relative; padding: 0; overflow: hidden; }
-.bib pre { margin: 0; padding: 24px 26px; overflow-x: auto; font-size: 14px; line-height: 1.7; color: var(--text); background: var(--surface); }
+.bib pre { margin: 0; padding: 28px 30px; overflow-x: auto; font-size: 15.5px; line-height: 1.7; color: var(--text); background: var(--surface); }
 .copy {
   position: absolute; top: 14px; right: 14px; display: inline-flex; gap: 6px; align-items: center; font: 600 13px/1 Inter, sans-serif;
   padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text-2); cursor: pointer;
@@ -372,9 +387,9 @@ table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 
 /* footer */
 footer { padding: 40px 0 56px; border-top: 1px solid var(--border); }
-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; font-size: 14.5px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; font-size: 16px; color: var(--muted); }
 footer .fbrand { display: flex; align-items: center; gap: 10px; }
-footer .fbrand svg { width: 34px; height: 34px; }
+footer .fbrand svg { width: 42px; height: 42px; }
 footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 footer nav a { color: var(--text-2); }
 
@@ -396,27 +411,31 @@ footer nav a { color: var(--text-2); }
 @media (max-width: 960px) {
   .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
   .stage { max-width: 600px; }
-  .stats-grid, .steps { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .evid { grid-template-columns: 1fr; }
   .compare, .data-grid, .err-fig { grid-template-columns: 1fr; }
   .res { grid-template-columns: 1fr; }
   .big { grid-template-columns: 1fr; gap: 14px; }
   .big .mini { display: none; }
 }
 @media (max-width: 640px) {
-  body { font-size: 16px; }
+  body { font-size: 16.5px; }
   .wrap { padding: 0 16px; }
-  section { padding: 64px 0; }
+  section { padding: 72px 0; }
+  .lead { font-size: 18px; }
   .hero { padding: 40px 0 64px; }
   .nav-links a { padding: 8px 9px; font-size: 14px; }
-  .stats-grid, .steps, .metrics, .fgrid, .splits { grid-template-columns: 1fr; }
+  .stats-grid, .metrics, .fgrid, .splits, .parts { grid-template-columns: 1fr; }
+  .ecard { padding: 22px; }
   .metric.gcr { grid-column: auto; }
   .stage { padding: 30px 0 0 0; }
-  .mascot { width: 86px; height: 86px; left: -4px; top: -10px; }
+  .mascot { width: 104px; height: 104px; left: -8px; top: -18px; }
   .beam { display: none; }
-  .holo-q { padding-left: 74px; font-size: 14px; }
+  .holo-q { padding-left: 90px; font-size: 15px; min-height: 60px; }
   .frames { grid-template-columns: 1fr; }
-  .bar { grid-template-columns: 112px 1fr 64px; gap: 8px; font-size: 13.5px; }
+  .bar { grid-template-columns: 118px 1fr 70px; gap: 8px; font-size: 14.5px; }
   .lb-hint { display: block; }
+  .venue { font-size: 13.5px; }
   .big { padding: 26px 22px; }
   .cmp { padding: 22px; }
 }
@@ -424,55 +443,11 @@ footer nav a { color: var(--text-2); }
 </head>
 <body>
 
-<!-- Sparky, the evidence navigator: one symbol, reused at several sizes -->
+<!-- Sparky: a spark with a head-mounted camera (egocentric video) and a magnifier (evidence); full and compact symbols -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <radialGradient id="sp-body" cx="40%" cy="32%" r="72%">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F1F5FB"/><stop offset="1" stop-color="#C9D6EA"/>
-    </radialGradient>
-    <linearGradient id="sp-visor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#0B1530"/>
-    </linearGradient>
-    <linearGradient id="sp-ring" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#14B8A6"/>
-    </linearGradient>
-    <radialGradient id="sp-pod" cx="35%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#93C5FD"/><stop offset="1" stop-color="#2563EB"/>
-    </radialGradient>
-    <radialGradient id="sp-pod2" cx="35%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#A7F3E9"/><stop offset="1" stop-color="#0D9488"/>
-    </radialGradient>
-    <radialGradient id="sp-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#6EE7D8" stop-opacity=".9"/><stop offset="1" stop-color="#6EE7D8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="sp-star" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#2DD4BF"/>
-    </linearGradient>
-  </defs>
-  <symbol id="sparky" viewBox="0 0 200 200">
-    <circle cx="100" cy="24" r="17" fill="url(#sp-glow)"/>
-    <path d="M100 52 V34" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
-    <path d="M100 11 L104 21 L114 24 L104 27 L100 37 L96 27 L86 24 L96 21 Z" fill="url(#sp-star)"/>
-    <g transform="rotate(-14 100 112)">
-      <path d="M14 112 A86 23 0 0 1 186 112" fill="none" stroke="url(#sp-ring)" stroke-width="5" stroke-linecap="round" opacity=".45"/>
-    </g>
-    <circle cx="42" cy="112" r="10" fill="url(#sp-pod)"/>
-    <circle cx="158" cy="112" r="10" fill="url(#sp-pod2)"/>
-    <circle cx="100" cy="112" r="58" fill="url(#sp-body)"/>
-    <circle cx="100" cy="112" r="57.5" fill="none" stroke="#94A3B8" stroke-opacity=".35"/>
-    <ellipse cx="76" cy="80" rx="17" ry="9" fill="#FFFFFF" opacity=".95" transform="rotate(-32 76 80)"/>
-    <rect x="57" y="90" width="86" height="48" rx="24" fill="url(#sp-visor)"/>
-    <path d="M70 97 Q100 90 130 97" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <g class="sparky-eyes">
-      <rect x="78" y="104" width="12" height="19" rx="6" fill="#6EE7D8"/>
-      <rect x="110" y="104" width="12" height="19" rx="6" fill="#6EE7D8"/>
-    </g>
-    <path d="M93 129 Q100 133 107 129" stroke="#6EE7D8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
-    <g transform="rotate(-14 100 112)">
-      <path d="M14 112 A86 23 0 0 0 186 112" fill="none" stroke="url(#sp-ring)" stroke-width="5.5" stroke-linecap="round"/>
-      <circle cx="58" cy="131" r="4.5" fill="#3B82F6"/><circle cx="148" cy="130" r="4.5" fill="#14B8A6"/>
-    </g>
-  </symbol>
+  <defs><linearGradient id="spb" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".5" stop-color="#FFD166"/><stop offset="1" stop-color="#FF9F1C"/></linearGradient><radialGradient id="spcore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><radialGradient id="splens" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0D9488"/></radialGradient><clipPath id="spclip"><path d="M112.0 10.0 C121.7 50.9 152.8 80.1 192.0 88.0 C161.6 114.0 117.4 161.1 102.0 198.0 C84.9 161.8 49.6 136.1 10.0 122.0 C43.8 100.6 93.1 47.5 112.0 10.0 Z"/></clipPath></defs>
+  <symbol id="sparky" viewBox="0 0 200 200"><path d="M112.0 10.0 C121.7 50.9 152.8 80.1 192.0 88.0 C161.6 114.0 117.4 161.1 102.0 198.0 C84.9 161.8 49.6 136.1 10.0 122.0 C43.8 100.6 93.1 47.5 112.0 10.0 Z" fill="url(#spb)" stroke="#13233F" stroke-width="6" stroke-linejoin="round"/><path d="M108.0 50.0 C113.6 71.3 128.2 92.8 150.0 96.0 C134.1 111.2 108.8 139.4 101.0 160.0 C92.3 139.8 72.8 125.1 52.0 118.0 C70.4 106.0 97.2 69.2 108.0 50.0 Z" fill="url(#spcore)"/><ellipse cx="70" cy="98" rx="10" ry="5.5" fill="#fff" opacity=".75" transform="rotate(-35 70 98)"/><g clip-path="url(#spclip)"><path d="M0 88 Q100 50 200 88" stroke="#13233F" stroke-width="9" fill="none"/></g><rect x="80" y="52" width="42" height="29" rx="8" fill="#13233F"/><rect x="84" y="55.5" width="13" height="5" rx="2.5" fill="#2E4A7D"/><circle cx="105" cy="67.5" r="10" fill="#0B1530" stroke="#3D5A8C" stroke-width="2"/><circle cx="105" cy="67.5" r="6.4" fill="url(#splens)"/><circle cx="102.4" cy="64.9" r="2.1" fill="#fff" opacity=".95"/><circle cx="116.5" cy="57.5" r="2.7" fill="#FB7185"/><g class="sparky-eyes"><ellipse cx="83" cy="117" rx="8.5" ry="11.5" fill="#0F1B33"/><ellipse cx="117" cy="117" rx="8.5" ry="11.5" fill="#0F1B33"/><circle cx="80.2" cy="112.6" r="3.4" fill="#fff"/><circle cx="114.2" cy="112.6" r="3.4" fill="#fff"/><circle cx="85.6" cy="121.4" r="1.5" fill="#fff" opacity=".8"/><circle cx="119.6" cy="121.4" r="1.5" fill="#fff" opacity=".8"/></g><ellipse cx="66" cy="131" rx="8" ry="4.6" fill="#FB7185" opacity=".5"/><ellipse cx="134" cy="131" rx="8" ry="4.6" fill="#FB7185" opacity=".5"/><path d="M92 130 Q100 141 108 130 Z" fill="#0F1B33" stroke="#0F1B33" stroke-width="2.4" stroke-linejoin="round"/><path d="M95.6 134.6 Q100 138.6 104.4 134.6 Q100 132.6 95.6 134.6 Z" fill="#FB7185"/><g stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"><path d="M173 57 L181 45"/><path d="M186 66 L198 62"/></g><path d="M168 14 L171 23 L180 26 L171 29 L168 38 L165 29 L156 26 L165 23 Z" fill="#FBBF24" stroke="#13233F" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 168 L32.5 175 L39.5 177.5 L32.5 180 L30 187 L27.5 180 L20.5 177.5 L27.5 175 Z" fill="#5EEAD4" stroke="#13233F" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 151 L13 169" stroke="#13233F" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="140" r="15" fill="#E0F2FE" fill-opacity=".85" stroke="#13233F" stroke-width="5"/><path d="M31 134 Q34 130 39 130" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="sparky-mini" viewBox="0 0 200 200"><path d="M112.0 10.0 C121.7 50.9 152.8 80.1 192.0 88.0 C161.6 114.0 117.4 161.1 102.0 198.0 C84.9 161.8 49.6 136.1 10.0 122.0 C43.8 100.6 93.1 47.5 112.0 10.0 Z" fill="url(#spb)" stroke="#13233F" stroke-width="6" stroke-linejoin="round"/><path d="M108.0 50.0 C113.6 71.3 128.2 92.8 150.0 96.0 C134.1 111.2 108.8 139.4 101.0 160.0 C92.3 139.8 72.8 125.1 52.0 118.0 C70.4 106.0 97.2 69.2 108.0 50.0 Z" fill="url(#spcore)"/><ellipse cx="70" cy="98" rx="10" ry="5.5" fill="#fff" opacity=".75" transform="rotate(-35 70 98)"/><g clip-path="url(#spclip)"><path d="M0 88 Q100 50 200 88" stroke="#13233F" stroke-width="9" fill="none"/></g><rect x="80" y="52" width="42" height="29" rx="8" fill="#13233F"/><rect x="84" y="55.5" width="13" height="5" rx="2.5" fill="#2E4A7D"/><circle cx="105" cy="67.5" r="10" fill="#0B1530" stroke="#3D5A8C" stroke-width="2"/><circle cx="105" cy="67.5" r="6.4" fill="url(#splens)"/><circle cx="102.4" cy="64.9" r="2.1" fill="#fff" opacity=".95"/><circle cx="116.5" cy="57.5" r="2.7" fill="#FB7185"/><g class="sparky-eyes"><ellipse cx="83" cy="117" rx="8.5" ry="11.5" fill="#0F1B33"/><ellipse cx="117" cy="117" rx="8.5" ry="11.5" fill="#0F1B33"/><circle cx="80.2" cy="112.6" r="3.4" fill="#fff"/><circle cx="114.2" cy="112.6" r="3.4" fill="#fff"/><circle cx="85.6" cy="121.4" r="1.5" fill="#fff" opacity=".8"/><circle cx="119.6" cy="121.4" r="1.5" fill="#fff" opacity=".8"/></g><ellipse cx="66" cy="131" rx="8" ry="4.6" fill="#FB7185" opacity=".5"/><ellipse cx="134" cy="131" rx="8" ry="4.6" fill="#FB7185" opacity=".5"/><path d="M92 130 Q100 141 108 130 Z" fill="#0F1B33" stroke="#0F1B33" stroke-width="2.4" stroke-linejoin="round"/><path d="M95.6 134.6 Q100 138.6 104.4 134.6 Q100 132.6 95.6 134.6 Z" fill="#FB7185"/></symbol>
   <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 L12.4 7.6 L20 10 L12.4 12.4 L10 20 L7.6 12.4 L0 10 L7.6 7.6 Z" fill="currentColor"/></symbol>
   <symbol id="i-check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".15"/><path d="M6 10.4 L8.8 13 L14 7.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".15"/><circle cx="10" cy="10" r="3" fill="currentColor"/></symbol>
@@ -481,7 +456,7 @@ footer nav a { color: var(--text-2); }
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="EgoSPARK home"><svg aria-hidden="true"><use href="#sparky"/></svg>EgoSPARK</a>
+    <a class="brand" href="#top" aria-label="EgoSPARK home"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sparky-mini"/></svg>EgoSPARK</a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#why">Why</a><a href="#annotations">Annotations</a><a href="#evaluation">Evaluation</a>
       <a href="#leaderboard">Leaderboard</a><a href="#findings">Findings</a><a href="#examples">Examples</a>
@@ -502,10 +477,10 @@ footer nav a { color: var(--text-2); }
       <span class="venue"><b>arXiv 2026</b> Benchmark for grounded causal video QA</span>
       <h1>Ego<span class="spark">SPARK</span></h1>
       <p class="title">Do Video Models Find the Right Evidence for Egocentric Causal Question Answering?</p>
-      <p class="tagline">A benchmark that checks whether a causal answer rests on the right evidence: the key events, the hand–object interactions with their roles, and the dependencies between events.</p>
+      <p class="tagline">A benchmark that checks whether a causal answer rests on the right evidence: when the key events happen, what the hands manipulate and where, and how the events depend on each other.</p>
       <div class="authors">
-        Junghye Kim<sup>1</sup>, Sehun Lee<sup>2</sup>, Soohyun Oh<sup>1</sup>, Yoonjin Oh<sup>1</sup>,
-        Eunseo Lee<sup>2</sup>, Sungbin Lim<sup>2,†</sup>, Sungwoong Kim<sup>1,†</sup>
+        <span>Junghye Kim<sup>1</sup>,</span> <span>Sehun Lee<sup>2</sup>,</span> <span>Soohyun Oh<sup>1</sup>,</span> <span>Yoonjin Oh<sup>1</sup>,</span>
+        <span>Eunseo Lee<sup>2</sup>,</span> <span>Sungbin Lim<sup>2,†</sup>,</span> <span>Sungwoong Kim<sup>1,†</sup></span>
       </div>
       <div class="affil"><sup>1</sup>Department of Artificial Intelligence, Korea University &nbsp;·&nbsp; <sup>2</sup>Department of Statistics, Korea University &nbsp;·&nbsp; <sup>†</sup>Corresponding authors</div>
       <div class="btns">
@@ -592,7 +567,7 @@ footer nav a { color: var(--text-2); }
   <div class="wrap">
     <figure class="card figure reveal" style="margin:0">
       <div class="img"><img src="assets/img/teaser.webp" alt="An EgoSPARK question about a tortilla, its two key events on a timeline, the interactions with hand, tool and target boxes, the enables dependency between the events, and the answer." width="2064" height="644" loading="lazy"></div>
-      <figcaption><b>One question, its full evidence.</b> <span class="qmark">When</span>: the key events the answer rests on. <span class="qmark">What &amp; where</span>: the hand–object interactions in them, with the box and role of each participant. <span class="qmark">How</span>: the dependencies between the events. A model is credited with a grounded answer only when this evidence is also right.</figcaption>
+      <figcaption><b>One question, its full evidence.</b> <span class="qmark when">When</span>: the key events the answer rests on. <span class="qmark what">What &amp; where</span>: the interactions in them, with the box, role and association of each participant. <span class="qmark how">How</span>: the dependencies between the events. A model is credited with a grounded answer only when this evidence is also right.</figcaption>
     </figure>
   </div>
 </section>
@@ -623,10 +598,9 @@ footer nav a { color: var(--text-2); }
       <div class="card cmp new reveal">
         <h3>EgoSPARK annotates and scores</h3>
         <ul>
-          <li><svg><use href="#i-check"/></svg><span><b>Key events</b><small>the intervals of the events the answer rests on</small></span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>Hand–object interactions</b><small>the participants of each interaction with their bounding boxes</small></span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>Roles and associations</b><small>hand, tool or target, and which participants belong to the same interaction</small></span></li>
-          <li><svg><use href="#i-check"/></svg><span><b>Typed dependencies</b><small><i>causes</i> and <i>enables</i> between key events</small></span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>Key events</b> <span class="qmark when">(when)</span><small>the intervals of the events the answer rests on</small></span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>Interactions</b> <span class="qmark what">(what &amp; where)</span><small>the box, the role (hand, tool or target) and the association of each participant</small></span></li>
+          <li><svg><use href="#i-check"/></svg><span><b>Dependencies</b> <span class="qmark how">(how)</span><small><i>causes</i> and <i>enables</i> between key events</small></span></li>
           <li><svg><use href="#i-check"/></svg><span><b>Grounded correctness</b><small>an answer counts only when its evidence passes these checks</small></span></li>
         </ul>
       </div>
@@ -639,71 +613,58 @@ footer nav a { color: var(--text-2); }
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="eyebrow">What EgoSPARK annotates</div>
-      <h2>Four layers of causal evidence</h2>
-      <p class="lead">Every question carries the same structure, from when the evidence happens to how its events depend on each other.</p>
+      <h2>Three kinds of causal evidence</h2>
+      <p class="lead">Every question comes with the evidence its answer rests on: <span class="qmark when">when</span> the key events happen, <span class="qmark what">what</span> the hands manipulate and <span class="qmark what">where</span>, and <span class="qmark how">how</span> the events depend on each other.</p>
     </div>
-    <div class="steps">
-      <div class="card step reveal">
-        <span class="n">01</span>
-        <div class="ill"><svg viewBox="0 0 220 104" aria-hidden="true">
-          <line x1="16" y1="64" x2="204" y2="64" stroke="var(--border-2)" stroke-width="3" stroke-linecap="round"/>
-          <g stroke="var(--border-2)" stroke-width="2"><line x1="16" y1="70" x2="16" y2="76"/><line x1="63" y1="70" x2="63" y2="76"/><line x1="110" y1="70" x2="110" y2="76"/><line x1="157" y1="70" x2="157" y2="76"/><line x1="204" y1="70" x2="204" y2="76"/></g>
-          <rect x="30" y="52" width="40" height="24" rx="7" fill="var(--e1)"/><text x="50" y="69" text-anchor="middle" font-family="Inter" font-weight="700" font-size="12" fill="#fff">E1</text>
-          <rect x="118" y="52" width="66" height="24" rx="7" fill="var(--e2)"/><text x="151" y="69" text-anchor="middle" font-family="Inter" font-weight="700" font-size="12" fill="#fff">E2</text>
-          <path d="M50 46 V34 M151 46 V34" stroke="var(--teal-2)" stroke-width="2" stroke-dasharray="3 3"/>
-          <circle cx="50" cy="28" r="5" fill="var(--teal-2)"/><circle cx="151" cy="28" r="5" fill="var(--teal-2)"/>
+    <div class="evid">
+      <div class="card ecard when reveal">
+        <div class="ill"><svg viewBox="0 0 240 128" aria-hidden="true">
+          <line x1="16" y1="80" x2="224" y2="80" stroke="var(--border-2)" stroke-width="3" stroke-linecap="round"/>
+          <g stroke="var(--border-2)" stroke-width="2"><line x1="16" y1="87" x2="16" y2="94"/><line x1="68" y1="87" x2="68" y2="94"/><line x1="120" y1="87" x2="120" y2="94"/><line x1="172" y1="87" x2="172" y2="94"/><line x1="224" y1="87" x2="224" y2="94"/></g>
+          <rect x="30" y="66" width="44" height="28" rx="8" fill="var(--e1)"/><text x="52" y="85" text-anchor="middle" font-family="Inter" font-weight="700" font-size="13" fill="#fff">E1</text>
+          <rect x="130" y="66" width="74" height="28" rx="8" fill="var(--e2)"/><text x="167" y="85" text-anchor="middle" font-family="Inter" font-weight="700" font-size="13" fill="#fff">E2</text>
+          <g font-family="Inter" font-size="11.5" fill="var(--muted)"><text x="52" y="112" text-anchor="middle">0.0–1.5 s</text><text x="167" y="112" text-anchor="middle">8.0–13.0 s</text></g>
+          <path d="M52 58 V42 M167 58 V42" stroke="var(--c-when)" stroke-width="2" stroke-dasharray="3 3"/>
+          <circle cx="52" cy="35" r="6" fill="var(--c-when)"/><circle cx="167" cy="35" r="6" fill="var(--c-when)"/>
         </svg></div>
         <div class="q">When</div>
         <h3>Key events</h3>
-        <p>The intervals of the events that the answer rests on. Nearly half of the gold-labeled questions need several.</p>
+        <p>The observed manipulation events that together support the answer, each with a time interval and a short description. Nearly half of the gold-labeled questions need several.</p>
       </div>
-      <div class="card step reveal">
-        <span class="n">02</span>
-        <div class="ill"><svg viewBox="0 0 220 104" aria-hidden="true">
-          <rect x="46" y="12" width="128" height="80" rx="10" fill="var(--surface-3)"/>
-          <rect x="70" y="38" width="46" height="40" rx="3" fill="none" stroke="var(--hand)" stroke-width="3"/>
-          <rect x="98" y="26" width="56" height="34" rx="3" fill="none" stroke="var(--target)" stroke-width="3"/>
-          <rect x="98" y="38" width="18" height="22" rx="2" fill="var(--teal-2)" opacity=".28"/>
-          <text x="72" y="91" font-family="Inter" font-weight="700" font-size="10" fill="var(--hand)">hand</text>
-          <text x="128" y="22" font-family="Inter" font-weight="700" font-size="10" fill="var(--target)">target</text>
+      <div class="card ecard what reveal">
+        <div class="ill"><svg viewBox="0 0 400 128" aria-hidden="true">
+          <rect x="30" y="6" width="340" height="116" rx="12" fill="var(--surface-3)"/>
+          <rect x="48" y="20" width="304" height="92" rx="14" fill="none" stroke="var(--c-what)" stroke-width="2.5" stroke-dasharray="7 5"/>
+          <rect x="68" y="58" width="92" height="44" rx="4" fill="none" stroke="var(--hand)" stroke-width="3"/>
+          <rect x="150" y="32" width="96" height="22" rx="4" fill="none" stroke="var(--tool)" stroke-width="3"/>
+          <rect x="232" y="30" width="104" height="70" rx="4" fill="none" stroke="var(--target)" stroke-width="3"/>
+          <g font-family="Inter" font-weight="700" font-size="13"><text x="76" y="95" fill="var(--hand)">hand</text><text x="158" y="48" fill="var(--tool)">knife</text><text x="276" y="92" fill="var(--target)">tortilla</text></g>
+          <rect x="246" y="9" width="100" height="22" rx="11" fill="var(--c-what)"/><text x="296" y="24.5" text-anchor="middle" font-family="Inter" font-weight="700" font-size="12" fill="var(--surface)">interaction</text>
         </svg></div>
         <div class="q">What &amp; where</div>
         <h3>Interactions</h3>
-        <p>Each hand–object interaction in a key event, with the bounding box of every participant over time.</p>
+        <p>Within a key event, an interaction groups the participants of one manipulation: one or more hands act on targets, optionally through tools.</p>
+        <ul class="parts">
+          <li><b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="14" height="12" rx="2"/></svg>Location</b>a bounding box per participant</li>
+          <li><b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h8M3 10h12M3 14h6"/></svg>Role</b>hand, tool or target</li>
+          <li><b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="10" r="2.6"/><circle cx="14" cy="6" r="2.6"/><circle cx="14" cy="14" r="2.6"/><rect x="1.5" y="1.5" width="17" height="17" rx="5" stroke-dasharray="3 2.4"/></svg>Association</b>which participants act together</li>
+        </ul>
       </div>
-      <div class="card step reveal">
-        <span class="n">03</span>
-        <div class="ill"><svg viewBox="0 0 220 104" aria-hidden="true">
-          <g font-family="Inter" font-weight="700" font-size="11">
-            <rect x="20" y="18" width="56" height="22" rx="11" fill="none" stroke="var(--hand)" stroke-width="2"/><text x="48" y="33" text-anchor="middle" fill="var(--hand)">hand</text>
-            <rect x="82" y="18" width="56" height="22" rx="11" fill="none" stroke="var(--tool)" stroke-width="2"/><text x="110" y="33" text-anchor="middle" fill="var(--tool)">tool</text>
-            <rect x="144" y="18" width="56" height="22" rx="11" fill="none" stroke="var(--target)" stroke-width="2"/><text x="172" y="33" text-anchor="middle" fill="var(--target)">target</text>
+      <div class="card ecard how reveal">
+        <div class="ill"><svg viewBox="0 0 240 128" aria-hidden="true">
+          <g font-family="Inter" font-weight="700" font-size="13" fill="#fff">
+            <rect x="16" y="70" width="46" height="30" rx="8" fill="var(--e1)"/><text x="39" y="90" text-anchor="middle">E1</text>
+            <rect x="97" y="70" width="46" height="30" rx="8" fill="var(--e2)"/><text x="120" y="90" text-anchor="middle">E2</text>
+            <rect x="178" y="70" width="46" height="30" rx="8" fill="#94A3B8"/><text x="201" y="90" text-anchor="middle">E3</text>
           </g>
-          <path d="M48 44 V58 H172 V44 M110 44 V58" stroke="var(--border-2)" stroke-width="2" fill="none"/>
-          <path d="M110 58 V66" stroke="var(--border-2)" stroke-width="2"/>
-          <rect x="74" y="66" width="72" height="24" rx="8" fill="var(--navy)"/>
-          <text x="110" y="82" text-anchor="middle" font-family="Inter" font-weight="700" font-size="11" fill="var(--surface)">interaction I1</text>
-        </svg></div>
-        <div class="q">Who does what</div>
-        <h3>Roles &amp; associations</h3>
-        <p>The functional role of each participant (hand, tool or target) and which participants act together in one interaction.</p>
-      </div>
-      <div class="card step reveal">
-        <span class="n">04</span>
-        <div class="ill"><svg viewBox="0 0 220 104" aria-hidden="true">
-          <g font-family="Inter" font-weight="700" font-size="12" fill="#fff">
-            <rect x="16" y="56" width="40" height="26" rx="8" fill="var(--e1)"/><text x="36" y="73" text-anchor="middle">E1</text>
-            <rect x="90" y="56" width="40" height="26" rx="8" fill="var(--e2)"/><text x="110" y="73" text-anchor="middle">E2</text>
-            <rect x="164" y="56" width="40" height="26" rx="8" fill="#94A3B8"/><text x="184" y="73" text-anchor="middle">E3</text>
-          </g>
-          <path d="M38 52 Q73 14 106 50" stroke="var(--teal-2)" stroke-width="2.5" fill="none"/><path d="M99 46 L107 52 L97 55" stroke="var(--teal-2)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="72" y="26" text-anchor="middle" font-family="Inter" font-style="italic" font-weight="700" font-size="11" fill="var(--teal)">enables</text>
-          <path d="M132 69 H160" stroke="var(--border-2)" stroke-width="2" stroke-dasharray="4 4"/>
-          <text x="147" y="96" text-anchor="middle" font-family="Inter" font-style="italic" font-size="10" fill="var(--muted)">before</text>
+          <path d="M41 64 Q79 20 116 62" stroke="var(--c-how)" stroke-width="2.8" fill="none"/><path d="M108 57 L117 64 L106 67" stroke="var(--c-how)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="79" y="30" text-anchor="middle" font-family="Inter" font-style="italic" font-weight="700" font-size="13" fill="var(--c-how)">enables</text>
+          <path d="M146 85 H174" stroke="var(--border-2)" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="160" y="118" text-anchor="middle" font-family="Inter" font-style="italic" font-size="12" fill="var(--muted)">before</text>
         </svg></div>
         <div class="q">How</div>
         <h3>Dependencies</h3>
-        <p>Typed links between key events: one event <i>causes</i> or <i>enables</i> another, and all other pairs are <i>before</i>.</p>
+        <p>Directed links from an earlier to a later key event. An event <i>causes</i> a later one when it produces a state or outcome observed in it, and <i>enables</i> it when it establishes a condition the later manipulation requires. Other pairs are <i>before</i>.</p>
       </div>
     </div>
     <figure class="card figure reveal" style="margin:0">
@@ -719,7 +680,7 @@ footer nav a { color: var(--text-2); }
     <div class="sec-head reveal">
       <div class="eyebrow">Evaluation</div>
       <h2>Four research questions, one grounded score</h2>
-      <p class="lead">A model answers the question and reports its evidence. EgoSPARK scores the answer, each layer of the evidence, and whether a correct answer is backed by correct evidence.</p>
+      <p class="lead">A model answers the question and reports its evidence. EgoSPARK scores the answer, each kind of evidence, and whether a correct answer is backed by correct evidence.</p>
     </div>
     <div class="metrics">
       <div class="card metric reveal">
@@ -733,7 +694,7 @@ footer nav a { color: var(--text-2); }
       </div>
       <div class="card metric reveal">
         <div class="rq">RQ2</div><h3>Interactions</h3>
-        <dl><dt>Loc-F1</dt><dd>Participant boxes matched at IoU ≥ 0.3.</dd>
+        <dl><dt>Loc-F1</dt><dd>Participant boxes (location) matched at IoU ≥ 0.3.</dd>
           <dt>Role-F1</dt><dd>…with the correct role.</dd>
           <dt>Int-F1</dt><dd>…in the correct interaction (association).</dd></dl>
       </div>
@@ -919,7 +880,7 @@ footer nav a { color: var(--text-2); }
 
 <footer>
   <div class="wrap">
-    <div class="fbrand"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sparky"/></svg><span><b style="color:var(--text)">EgoSPARK</b> · Korea University</span></div>
+    <div class="fbrand"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sparky-mini"/></svg><span><b style="color:var(--text)">EgoSPARK</b> · Korea University</span></div>
     <nav aria-label="Links"><a href="https://arxiv.org/abs/2611.40737">Paper</a><a href="https://huggingface.co/datasets/KU-AGI/EgoSPARK">Dataset</a><a href="https://github.com/KU-AGI/EgoSPARK">Code</a><a href="#top">Top ↑</a></nav>
   </div>
 </footer>
