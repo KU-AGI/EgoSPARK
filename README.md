@@ -124,68 +124,63 @@ For the training split, the script ends by printing the entries of the paths fil
 - **Hugging Face files.** `data_pipeline/release/build_hf_jsonl.py` converts the labels of both splits into `train.jsonl`
   and `eval.jsonl`.
 
-## SPARK-G
+## SPARK-G (`spark_g/`)
 
-SPARK-G is Qwen3.5-2B (or 9B) with LoRA. It is trained jointly to output the key events (as text), their interactions (heads for tokens, boxes and roles) and the dependencies between them. An answering module then answers the question from the predicted evidence only.
+SPARK-G answers in two stages, as in the paper. Both modules are Qwen3.5-2B (or 9B), each with its own LoRA.
+- **Stage 1, grounding module:** predicts the evidence from the video and the question: the key events, their
+  interactions with boxes and roles, and the dependencies.
+- **Stage 2, answering module:** answers the question from the predicted evidence only.
 
-### Code
+| | Training | Inference |
+|---|---|---|
+| Stage 1 (grounding) | `scripts/train_grounding.sh` (`g2b_train_ddp.py`) | `scripts/infer_grounding.sh` (`g2b_infer.py`) |
+| Stage 2 (answering) | `scripts/train_answering.sh` (`bn_train.py`) | `scripts/infer_answering.sh` (`test_answer_eval.py`) |
 
-`spark_g/` holds every SPARK-G module in one folder. `src/` (repo root) is the shared package with prompts, video input and the auxiliary heads.
+The other files in `spark_g/` are the models and data loaders that these scripts import.
 
-| File | What it does |
-|---|---|
-| `spark_g/g2b_train_ddp.py` | Trains the grounder (torchrun, manual gradient all-reduce). Writes `<out>/g2b_step<step>.pt` at each epoch end. |
-| `spark_g/g2b_infer.py` | Grounder inference from video + question only (sharded with `RANK` / `WORLD_SIZE`; `--merge`). Writes `{qid: {evidence, actions, relations}}`. |
-| `spark_g/bn_train.py` | Trains the answering module (evidence bottleneck, LoRA_A, initialised from the grounder checkpoint). |
-| `spark_g/test_answer_eval.py` | Answering inference from the predicted evidence (sharded; `--merge` writes `answers_<cond>.json`). |
-| `spark_g/data/freeze.py` | Builds the training question list. It applies structural sanity checks and excludes recordings that overlap the evaluation set. It also writes the loader views and the candidate units. |
-| `spark_g/data/bundle.py` | Turns a freeze dir into the training data folder (`rows/`, `ftaux/`, `gt/`, `lists/`, `cand_units_full.json`, `data_summary.json`). |
-| `spark_g/g2b_model.py`, `g2b_data.py` | Grounder model (boundary proposals, candidate tokens, pointer selection with END) and its training labels. |
-| `spark_g/g2_model.py`, `g2_data.py`, `g2_infer.py` | Predecessor grounder. g2b reuses its LM pass, proposals, event representations and f_S readout. |
-| `spark_g/g1_model.py`, `g1_data.py` | Interaction heads f_S (action queries, role entity sets) and the training items (rows + action-set GT). |
-| `spark_g/stage_g.py` | Base model: backbone + LoRA, LM pass, relation head f_R, auxiliary heads, row loader. |
-| `spark_g/bn_model.py`, `ec_model.py`, `ib_model.py` | Answering module: evidence package, dual-LoRA language model, system prompts. |
-| `spark_g/c2model.py`, `b1_train.py`, `b3_train.py`, `t1_s1.py` | Components used by `stage_g` (LoRA layer, box readout, set head, instant scorer). Their own `main()` trainers need feature caches that are not part of this release. |
-| `spark_g/configs/sparkg_2b.args` | Extra training arguments of the paper grounder. |
-| `spark_g/configs/backbone_config.yaml` | Head configuration (section `aux`). |
-| `spark_g/scripts/*.sh` | Launch scripts (see below). |
+### Setup
 
-### Requirements
-
-- Qwen3.5-2B (and Qwen3.5-9B for the 9B model) in Hugging Face format under `models_dir` (`configs/paths.yaml`). To use another folder, set `C2_BASE=<folder>`; the 9B model needs `C2_BASE=<models_dir>/Qwen3.5-9B`.
-- Python with `torch`, `transformers` (with Qwen3.5 support), `scipy`, `numpy`, `opencv-python`, `pillow` and `pyyaml`.
-- GPUs:
-  - Training: 4 per node.
-  - The paper grounder: 4 nodes x 4 GPUs.
-  - The answering module: 1 node x 4 GPUs.
-- Paths keys: `models_dir` and `sparkg_data_dir`; for the data freeze also `train_gt_root`, `train_token_gt_dir`, `train_annotations`, `fulltrace_rows`, `stage2_rows`, `ftaux_dir` (the outputs of `build_stage4_inputs.py`), `test_annotations`, `test_gt_root` and `test_pipeline_questions`. See `configs/paths.yaml`.
-
-### Order
+- Qwen3.5-2B under `models_dir` of the paths file. For the 9B model, set `C2_BASE=<models_dir>/Qwen3.5-9B` in every step.
+- GPUs: 4 per node. The paper trained the grounding module on 4 nodes (on one node, `ACCUM=4` keeps the global batch)
+  and the answering module on 1 node.
+- Training data, from the labels of the training split. `freeze.py` finds them through the paths-file entries that
+  `run_pipeline.sh train` prints, and drops the recordings shared with the evaluation split.
 
 ```bash
-# 0. training data (needs the data_pipeline outputs of the training split: the stage-4 inputs of build_stage4_inputs.py and the g1_gt.py labels)
-python spark_g/data/freeze.py /path/to/freeze /path/to/hf/train.jsonl   # question list (restricted to the released training questions), sanity checks, test-overlap exclusion, views, candidates
-#    a video decode check writes /path/to/freeze/verify.json ({"ok": [...]}, the questions whose rows load and whose video decodes)
-python spark_g/data/bundle.py /path/to/freeze              # -> /path/to/freeze/bundle = the training data folder (DATA / sparkg_data_dir)
-
-# 1. grounder (paper: 4 nodes x 4 GPUs, ACCUM=1; one node: ACCUM=4 for the same global batch of 16)
-OUT=/path/to/runs/grounder DATA=/path/to/freeze/bundle bash spark_g/scripts/train_grounding.sh
-
-# 2. predicted evidence of the training questions (END bias -2.25)
-CK=/path/to/runs/grounder/g2b_step06472.pt DATA=/path/to/freeze/bundle OUT=/path/to/pred_train.json bash spark_g/scripts/infer_grounding.sh
-
-# 3. answering module (3 epochs; the final checkpoint is ckpt_ep3.pt)
-PRED=/path/to/pred_train.json G1CK=/path/to/runs/grounder/g2b_step06472.pt DATA=/path/to/freeze/bundle OUT=/path/to/runs/answering \
-  bash spark_g/scripts/train_answering.sh
-
-# 4. evaluation questions: grounding, then answers from the predicted evidence only
-CK=/path/to/runs/grounder/g2b_step06472.pt ROWS=/path/to/test_rows.jsonl QIDS=/path/to/test_qids.json OUT=/path/to/pred_test.json \
-  bash spark_g/scripts/infer_grounding.sh
-CK=/path/to/runs/answering/ckpt_ep3.pt G1=/path/to/runs/grounder/g2b_step06472.pt ROWS=/path/to/test_rows.jsonl QIDS=/path/to/test_qids.json \
-  PRED=/path/to/pred_test.json W=/path/to/answers bash spark_g/scripts/infer_answering.sh     # -> /path/to/answers/answers_pred.json
+python spark_g/data/freeze.py /path/to/freeze /path/to/hf/train.jsonl
+#   video decode check -> /path/to/freeze/verify.json ({"ok": [the question ids whose rows load and whose video decodes]})
+python spark_g/data/bundle.py /path/to/freeze      # -> /path/to/freeze/bundle, the training data folder (DATA)
 ```
 
-`pred_test.json` (evidence) and `answers_pred.json` (answers) are the inputs of the scoring and the answer judge in `eval/`. For the 9B model, set `C2_BASE=<models_dir>/Qwen3.5-9B` in every step.
+### Stage 1: grounding module
+
+```bash
+DATA=/path/to/freeze/bundle
+GCK=/path/to/runs/grounding/g2b_step06472.pt       # the last checkpoint of the training run (paper: step 6472)
+
+# training (4 epochs)
+OUT=/path/to/runs/grounding DATA=$DATA bash spark_g/scripts/train_grounding.sh
+
+# inference: the evidence of the training questions (the input of Stage 2 training) and of the evaluation questions
+CK=$GCK DATA=$DATA OUT=/path/to/pred_train.json bash spark_g/scripts/infer_grounding.sh
+CK=$GCK ROWS=/path/to/eval_rows.jsonl QIDS=/path/to/eval_qids.json OUT=/path/to/pred_eval.json bash spark_g/scripts/infer_grounding.sh
+```
+
+### Stage 2: answering module
+
+```bash
+# training (initialized from the grounding module, 3 epochs; ckpt_ep3.pt is the final checkpoint)
+PRED=/path/to/pred_train.json G1CK=$GCK DATA=$DATA OUT=/path/to/runs/answering bash spark_g/scripts/train_answering.sh
+
+# inference: the answers of the evaluation questions from the predicted evidence -> /path/to/answers/answers_pred.json
+CK=/path/to/runs/answering/ckpt_ep3.pt G1=$GCK ROWS=/path/to/eval_rows.jsonl QIDS=/path/to/eval_qids.json \
+  PRED=/path/to/pred_eval.json W=/path/to/answers bash spark_g/scripts/infer_answering.sh
+```
+
+- `eval_rows.jsonl`: one line per evaluation question with `question_id`, `question`, `user_text` (`"Question: " +
+  question`), `video_path` and `gt_answer`. The clips are those of `prepare_test_videos.py`
+  (`STEPS=0 bash data_pipeline/run_pipeline.sh eval`). `eval_qids.json` is a JSON list of question ids.
+- `pred_eval.json` (evidence) and `answers_pred.json` (answers) are scored in [Evaluation](#evaluation-eval).
 
 ## Evaluation (`eval/`)
 
@@ -309,7 +304,7 @@ for M in Base2B GPT; do
 done
 # SPARK-G (answering module): -> <pred json without .json>.verdicts.json ({question_id: true/false}), read by g1_rescore_native.py
 python eval/judge/judge_answers.py --preds /path/to/answers/answers_pred.json --cond SPARK-G --refs /path/to/eval.jsonl \
-  --questions /path/to/question_ids.json --verdicts /path/to/pred_test.verdicts.json --base_url http://localhost:8000/v1
+  --questions /path/to/question_ids.json --verdicts /path/to/pred_eval.verdicts.json --base_url http://localhost:8000/v1
 ```
 
 - Each run prints a summary: predictions, correct, accuracy, failed, and how many judge calls came from the cache or were sent.
@@ -330,7 +325,7 @@ export G1_GT_FIXED=1 G1_REPAIR=1 G1_RELSRC=label G1_DIRECTED=1
 cd eval/scoring
 python g1_rescore_gemini.py scores_e2e.json --hf_eval /path/to/eval.jsonl \
   --runs '{"Base2B": ["runs/Base2B", "judge_root", "Base2B"], "GPT": ["runs/GPT", "judge_root", "GPT"]}' --runs_root /path/to/eval_root
-python g1_rescore_native.py scores_sparkg.json SPARK-G=/path/to/pred_test.json --hf_eval /path/to/eval.jsonl
+python g1_rescore_native.py scores_sparkg.json SPARK-G=/path/to/pred_eval.json --hf_eval /path/to/eval.jsonl
 ```
 
 - With `--hf_eval`:
