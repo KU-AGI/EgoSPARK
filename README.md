@@ -86,9 +86,7 @@ bash data_pipeline/run_pipeline.sh train     # training split
 bash data_pipeline/run_pipeline.sh eval      # evaluation split
 ```
 
-Stages 2, 3 and 5 sample from an LLM, so a rerun gives other labels than the released ones. The labels of the paper
-are the [Hugging Face data](https://huggingface.co/datasets/KU-AGI/EgoSPARK). External tools, settings and outputs:
-[data_pipeline/README.md](data_pipeline/README.md).
+External tools, settings and outputs: [data_pipeline/README.md](data_pipeline/README.md).
 
 ## SPARK-G
 

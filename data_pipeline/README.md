@@ -74,12 +74,8 @@ Every stage skips the outputs that already exist, so a stopped run continues wit
 For the training split, the script ends by printing the entries of the paths file that the SPARK-G training data needs.
 
 **Notes**
-- **Reruns differ from the released labels.** Stages 2, 3 and 5 sample from an LLM, so a rerun gives other labels than the
-  released ones. The labels of the paper are the [Hugging Face data](https://huggingface.co/datasets/KU-AGI/EgoSPARK).
-  Given the paper's outputs of stages 3-5, the labels step reproduces the paper's training labels byte for byte
-  (`EVENT_TEXT=sentence` for the first 8k questions).
-- **Evaluation split.** The script produces the automatic labels. The paper's evaluation labels were verified by human
-  annotators, starting from these.
+- **Evaluation split.** In stage 6 of the paper, annotators verify and correct the evidence of the evaluation questions,
+  which gives the 1,639 gold-labeled questions.
 - **Training questions.** `build_train_annotations.py` builds the training questions of EgoTaskQA, ProcObject-10K and
   EgoPlan-IT. To label other questions, add them to the annotation file in the same record format, which is described in
   the docstring of that script.
