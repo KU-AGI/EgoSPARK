@@ -16,7 +16,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/egospark_demo_dark.webp">
-    <img src="assets/egospark_demo_light.webp" alt="The example of the paper: the frames of the clip stacked in time, its two key events pulled out with their hand, knife and tortilla boxes, and the enables dependency between them." width="100%">
+    <img src="assets/egospark_demo_light.webp" alt="The example of the paper: the frames of the clip stacked in time, its two key events pulled out, then shown side by side with the role of every box, the interaction that groups them and the enables dependency between the events, and finally the answer." width="100%">
   </picture>
 </p>
 

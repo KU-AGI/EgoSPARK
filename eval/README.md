@@ -36,7 +36,6 @@ The task prompt is `SYSTEM_PROMPTS['e2e_v3j_json']` in `src/data/prompts.py`. Th
   - The scorers rebuild two things in code:
     - the token grid: the first `video.num_tokens` 4 fps frame pairs of `context_frames(video.num_frames, video.fps, 4.0)`;
     - each interaction's support tokens: the tokens where a target box overlaps a hand or tool box of another track.
-  - `video.num_tokens` was added in the release that introduced this field. An older `eval.jsonl` without it cannot be scored.
   - `eval/scoring/hf_gt.py` turns a row into the scorers' GT. It is identical to the internal token-level GT for every metric: the scores of Table 3 are reproduced exactly.
   - By default the scorers score the 1,639 gold-labeled questions (`meta_info.is_gold`). `--all_questions` scores all 3,901.
 - **Internal GT files** (secondary, only without `--hf_eval`):
