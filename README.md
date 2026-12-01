@@ -13,7 +13,12 @@
   <a href="https://ku-agi.github.io/EgoSPARK/"><img src="https://img.shields.io/badge/Project-Page-14b8a6?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cGF0aCBkPSJNMTAwIDE5MiBDNTggMTkyIDM0IDE2NiAzNiAxMzIgQzM3IDExMiA0NiA5OCA1MiA4NCBDNTQgNzYgNTIgNjYgNDYgNTYgQzYyIDYwIDcyIDcyIDc2IDg2IEM3OCA2MiA5MiA0MCAxMTIgMjYgQzExOCAyMiAxMjQgMTYgMTI2IDEwIEMxMzIgMzAgMTMwIDUwIDEzNiA2NiBDMTQyIDgwIDE1MCA3NiAxNTYgNjQgQzE2NiA4NCAxNjggMTA2IDE2NCAxMzIgQzE2MiAxNjggMTM4IDE5MiAxMDAgMTkyIFoiIGZpbGw9IiMxNEI4QTYiIHN0cm9rZT0iIzBGMUIzMyIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAgMTgyIEM3MiAxODIgNTYgMTY0IDU4IDE0MiBDNjAgMTIyIDc0IDExMCA4NCA5NiBDOTAgMTA4IDk4IDExMCAxMDQgOTggQzExMCA4OCAxMTIgNzggMTEwIDY2IEMxMjggODYgMTQ0IDExMCAxNDIgMTQyIEMxNDIgMTY2IDEyNiAxODIgMTAwIDE4MiBaIiBmaWxsPSIjRTZGQkZGIi8+PGVsbGlwc2UgY3g9Ijg0IiBjeT0iMTM4IiByeD0iMTAiIHJ5PSIxMyIgZmlsbD0iIzBGMUIzMyIvPjxlbGxpcHNlIGN4PSIxMTYiIGN5PSIxMzgiIHJ4PSIxMCIgcnk9IjEzIiBmaWxsPSIjMEYxQjMzIi8+PC9zdmc+" alt="Project page"></a>
 </p>
 
-<p align="center"><img src="assets/teaser.webp" alt="An EgoSPARK question with its two key events, the interactions with hand, tool and target boxes, the enables dependency between the events, and the answer." width="100%"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/egospark_demo_dark.webp">
+    <img src="assets/egospark_demo_light.webp" alt="The example of the paper: the frames of the clip stacked in time, its two key events pulled out with their hand, knife and tortilla boxes, and the enables dependency between them." width="100%">
+  </picture>
+</p>
 
 EgoSPARK tests whether video models answer causal questions about egocentric videos for the right reasons.
 With its answer, a model gives three kinds of causal evidence:
